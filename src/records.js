@@ -108,9 +108,14 @@ export class PaymentRecords {
   }
 
   async exportCsv({ type } = {}) {
-    const data = await this.list({ type, limit: 500 });
+    await this._ensureTable();
+    const where = type === 'balance' || type === 'statement' ? 'WHERE type = ?' : '';
+    const params = where ? [type, 500, 0] : [500, 0];
+    const result = await this.db.prepare(`
+      SELECT * FROM sbi_records ${where} ORDER BY id DESC LIMIT ? OFFSET ?
+    `).bind(...params).all();
     const header = CSV_COLUMNS.join(',');
-    const lines = data.records.map(row => CSV_COLUMNS.map(col => csvCell(row[col])).join(','));
+    const lines = (result.results || []).map(row => CSV_COLUMNS.map(col => csvCell(row[col])).join(','));
     return `\uFEFF${[header, ...lines].join('\n')}\n`;
   }
 

@@ -23,7 +23,7 @@ async function handleLogin(request, env, backend, records) {
   }, 200, {}, request);
 }
 
-async function handleLogout(_request, env, backend, records) {
+async function handleLogout(request, env, backend, records) {
   const data = await backend.logout();
   return json({
     ...data,
@@ -42,7 +42,7 @@ const STATEMENT_PATHS = new Set([
 ]);
 
 async function handleBankQuery(request, backend, records, type) {
-  const params = readParams(request);
+  const params = await readParams(request);
   const data = type === 'balance'
     ? await backend.checkBalance(params)
     : await backend.miniStatement(params);
@@ -106,7 +106,8 @@ export async function handleRequest(request, env = {}, { fetchImpl = fetch } = {
         dashboard: '/',
         docs: '/bank/api/docs',
         endpoints: [
-          '/login', '/logout', '/checkblance', '/ministatement',
+          '/login', '/logout', '/checkblance', '/ministatement', '/history', '/export.csv', '/status', '/docs',
+          '/bank/api/login', '/bank/api/logout', '/bank/api/checkblance', '/bank/api/ministatement',
           '/bank/api/history', '/bank/api/export.csv', '/bank/api/status', '/bank/api/docs',
         ],
       }, 200, {}, request);

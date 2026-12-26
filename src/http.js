@@ -65,7 +65,7 @@ export function requireApiKey(request, env) {
   }
 }
 
-export function readParams(request) {
+export async function readParams(request) {
   const url = new URL(request.url);
   const params = Object.fromEntries(url.searchParams.entries());
   if (request.method === 'POST') {

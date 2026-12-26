@@ -5,7 +5,9 @@ import worker, { handleRequest } from '../src/worker.js';
 class D1Stub {
   constructor() {
     this.rows = [];
+    this.tokens = [];
     this.nextId = 1;
+    this.nextTokenId = 1;
   }
 
   prepare(sql) {
@@ -13,14 +15,40 @@ class D1Stub {
     return {
       bind: (...params) => ({
         async run() {
-          if (/CREATE TABLE|DELETE FROM/.test(sql)) return { meta: { changes: 0 } };
-          if (/INSERT INTO/.test(sql)) {
+          if (/INSERT INTO auth_tokens/.test(sql)) {
+            db.tokens.push({
+              id: db.nextTokenId++,
+              token_hash: params[0],
+              user_id: params[1],
+              created_at: params[2],
+              last_used_at: null,
+              revoked: 0,
+            });
+            return { meta: { changes: 1 } };
+          }
+          if (/UPDATE auth_tokens SET revoked/.test(sql)) {
+            let changes = 0;
+            for (const token of db.tokens) {
+              if (token.user_id === params[0] && token.revoked === 0) {
+                token.revoked = 1;
+                changes += 1;
+              }
+            }
+            return { meta: { changes } };
+          }
+          if (/UPDATE auth_tokens SET last_used_at/.test(sql)) {
+            const token = db.tokens.find(item => item.id === params[1]);
+            if (token) token.last_used_at = params[0];
+            return { meta: { changes: token ? 1 : 0 } };
+          }
+          if (/INSERT INTO sbi_records/.test(sql)) {
             const row = {
               id: db.nextId++,
-              type: params[0], status: params[1], recipient: params[2], sender: params[3],
-              trigger: params[4], account: params[5], balance: params[6], currency: params[7],
-              transactions: params[8], message: params[9], statement: params[10],
-              raw_messages: params[11], error: params[12], created_at: params[13],
+              user_id: params[0],
+              type: params[1], status: params[2], recipient: params[3], sender: params[4],
+              trigger: params[5], account: params[6], balance: params[7], currency: params[8],
+              transactions: params[9], message: params[10], statement: params[11],
+              raw_messages: params[12], error: params[13], created_at: params[14],
             };
             db.rows.push(row);
             return { meta: { changes: 1, last_row_id: row.id } };
@@ -31,6 +59,9 @@ class D1Stub {
           return { results: db._select(sql, params) };
         },
         async first() {
+          if (/FROM auth_tokens/.test(sql)) {
+            return db.tokens.find(item => item.token_hash === params[0] && item.revoked === 0) || null;
+          }
           return { count: db._select(sql, params).length };
         },
       }),
@@ -42,20 +73,29 @@ class D1Stub {
 
   _select(sql, params) {
     let rows = [...this.rows].reverse();
-    if (/WHERE type = \?/.test(sql)) rows = rows.filter(row => row.type === params[0]);
-    if (/LIMIT \? OFFSET \?/.test(sql)) {
-      const limit = Number(params[params.length - 2]) || 100;
-      const offset = Number(params[params.length - 1]) || 0;
+    const hasLimit = /LIMIT \? OFFSET \?/.test(sql);
+    const byUser = /user_id = \?/.test(sql);
+    const byType = /type = \?/.test(sql);
+    let idx = 0;
+    if (byUser) {
+      const userId = params[idx++];
+      rows = rows.filter(row => row.user_id === userId);
+    }
+    if (byType) {
+      const type = params[idx++];
+      rows = rows.filter(row => row.type === type);
+    }
+    if (hasLimit) {
+      const limit = Number(params[idx]) || 100;
+      const offset = Number(params[idx + 1]) || 0;
       return rows.slice(offset, offset + limit);
     }
     return rows;
   }
 }
 
-const calls = [];
-const fetchImpl = async (url, init = {}) => {
+const fetchImpl = async url => {
   const parsed = new URL(url);
-  calls.push({ path: parsed.pathname, method: init.method || 'GET', body: init.body });
   const json = (data, status = 200) => new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json' },
@@ -97,6 +137,12 @@ const env = { BACKEND_URL: 'http://localhost:8081', DB: db };
 const request = (path, options = {}) => new Request(`https://sbi.example.workers.dev${path}`, options);
 const call = (path, options = {}) => handleRequest(request(path, options), env, { fetchImpl });
 
+async function login() {
+  const res = await call('/login');
+  assert.equal(res.status, 200);
+  return res.json();
+}
+
 test('GET /health reports Worker status', async () => {
   const res = await call('/health');
   const body = await res.json();
@@ -109,12 +155,12 @@ test('GET / returns JSON for API calls and HTML dashboard for browsers', async (
   const apiRes = await call('/');
   const apiBody = await apiRes.json();
   assert.equal(apiBody.service, 'SBI Blance API (Cloudflare Worker)');
-  assert.ok(apiBody.endpoints.includes('/bank/api/checkblance'));
+  assert.match(apiBody.auth, /opaque API key/);
 
   const htmlRes = await call('/', { headers: { Accept: 'text/html' } });
   const text = await htmlRes.text();
   assert.match(text, /<title>N1LUX · SBI Blance API/);
-  assert.match(text, /Generate New QR/);
+  assert.match(text, /96-character opaque API token/);
 });
 
 test('GET /qr serves the inline QR web page', async () => {
@@ -123,47 +169,66 @@ test('GET /qr serves the inline QR web page', async () => {
   assert.match(await res.text(), /img\.src = data\.qr/);
 });
 
-test('GET /login returns new inline QR and forwards to backend', async () => {
-  const res = await call('/login');
-  const body = await res.json();
-  assert.equal(res.status, 200);
-  assert.equal(body.status, 'qr_generated');
-  assert.equal(body.qr, 'data:image/png;base64,QRDATA');
-  assert.equal(body.display, 'inline');
-  assert.equal(body.downloadable, false);
-  assert.equal(body.webUrl, 'https://sbi.example.workers.dev');
-  assert.equal(calls.at(-1).path, '/bank/api/login');
+test('POST /login issues unique opaque 96-char tokens and inline QR', async () => {
+  const a = await login();
+  const b = await login();
+  for (const item of [a, b]) {
+    assert.equal(item.status, 'qr_generated');
+    assert.equal(item.qr, 'data:image/png;base64,QRDATA');
+    assert.equal(item.display, 'inline');
+    assert.equal(item.downloadable, false);
+    assert.equal(item.tokenType, 'opaque');
+    assert.equal(item.tokenLength, 96);
+    assert.match(item.apiKey, /^[0-9a-f]{96}$/);
+    assert.equal(item.token, item.apiKey);
+    assert.doesNotMatch(item.apiKey, /\./); // no JWT segments, nothing decodable
+    assert.match(item.userId, /^usr_[0-9a-f]{48}$/);
+  }
+  assert.notEqual(a.apiKey, b.apiKey);
+  assert.notEqual(a.userId, b.userId);
+  assert.ok(db.tokens.every(token => token.token_hash !== a.apiKey)); // only SHA-256 hashes stored
 });
 
-test('GET /logout deletes WhatsApp session but preserves payment records', async () => {
-  await call('/bank/api/checkblance');
-  const before = (await (await call('/bank/api/history')).json()).total;
-  assert.equal(before, 1);
-
-  const res = await call('/logout');
-  const body = await res.json();
-  assert.equal(res.status, 200);
-  assert.equal(body.sessionDeleted, true);
-  assert.equal(body.excelPreserved, true);
-  assert.equal(calls.at(-1).path, '/bank/api/logout');
-
-  const after = (await (await call('/bank/api/history')).json()).total;
-  assert.equal(after, 1);
+test('all protected API routes reject missing or invalid tokens', async () => {
+  const protectedPaths = [
+    '/bank/api/checkblance', '/ministatement', '/bank/api/history',
+    '/bank/api/export.csv', '/bank/api/status', '/bank/api/docs', '/logout',
+  ];
+  for (const path of protectedPaths) {
+    const missing = await call(path);
+    assert.equal(missing.status, 401, path);
+    assert.equal((await missing.json()).error.code, 'UNAUTHORIZED');
+  }
+  const invalid = await call('/bank/api/checkblance', { headers: { 'x-api-key': 'wrong-token' } });
+  assert.equal(invalid.status, 401);
 });
 
-test('GET /bank/api/checkblance returns exact balance and saves to D1', async () => {
-  const res = await call('/bank/api/checkblance');
+test('token works via x-api-key, Bearer header and query parameter', async () => {
+  const { apiKey } = await login();
+  const auth = { 'x-api-key': apiKey };
+  const bearer = { Authorization: `Bearer ${apiKey}` };
+
+  assert.equal((await call('/bank/api/checkblance', { headers: auth })).status, 200);
+  assert.equal((await call('/bank/api/status', { headers: bearer })).status, 200);
+  assert.equal((await call(`/bank/api/history?apiKey=${apiKey}`)).status, 200);
+});
+
+test('checkblance returns exact balance and stores record under the authenticated user', async () => {
+  const { apiKey, userId } = await login();
+  const res = await call('/bank/api/checkblance', { headers: { 'x-api-key': apiKey } });
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.success, true);
   assert.equal(body.account, 'xxx888');
   assert.equal(body.balance, '0.00');
   assert.equal(body.message, 'Dear Customer,\n\nAvailable Balance in A/c xxx888: Rs. *0.00*');
+  assert.equal(body.userId, userId);
   assert.ok(body.recordId > 0);
 });
 
-test('GET /ministatement alias returns full statement JSON', async () => {
-  const res = await call('/ministatement');
+test('ministatement alias returns full statement JSON', async () => {
+  const { apiKey } = await login();
+  const res = await call('/ministatement', { headers: { 'x-api-key': apiKey } });
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.success, true);
@@ -172,57 +237,81 @@ test('GET /ministatement alias returns full statement JSON', async () => {
   assert.match(body.statement, /626\.03 DR,BY TRFR/);
 });
 
-test('GET /bank/api/history filters stored payment records', async () => {
-  const res = await call('/bank/api/history?type=statement');
-  const body = await res.json();
-  assert.equal(res.status, 200);
-  assert.equal(body.success, true);
-  assert.ok(body.total >= 1);
-  assert.ok(body.records.every(row => row.type === 'statement'));
-});
+test('users are isolated in history and Excel CSV export', async () => {
+  const userA = await login();
+  const userB = await login();
+  await call('/bank/api/checkblance', { headers: { 'x-api-key': userA.apiKey } });
+  await call('/bank/api/ministatement', { headers: { 'x-api-key': userB.apiKey } });
 
-test('GET /bank/api/export.csv returns Excel-compatible CSV', async () => {
-  const res = await call('/bank/api/export.csv');
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  const csv = new TextDecoder().decode(bytes);
-  assert.equal(res.status, 200);
-  assert.match(res.headers.get('Content-Type'), /text\/csv/);
+  const historyA = await (await call('/bank/api/history', { headers: { 'x-api-key': userA.apiKey } })).json();
+  const historyB = await (await call('/bank/api/history', { headers: { 'x-api-key': userB.apiKey } })).json();
+  assert.ok(historyA.records.every(row => row.userId === userA.userId && row.type === 'balance'));
+  assert.ok(historyB.records.every(row => row.userId === userB.userId && row.type === 'statement'));
+
+  const csvARes = await call('/bank/api/export.csv', { headers: { 'x-api-key': userA.apiKey } });
+  const bytes = new Uint8Array(await csvARes.arrayBuffer());
+  const csvA = new TextDecoder().decode(bytes);
   assert.deepEqual([...bytes.slice(0, 3)], [0xEF, 0xBB, 0xBF]); // UTF-8 BOM for Excel
-  assert.match(csv, /^id,type,status,recipient/);
-  assert.match(csv, /Available Balance in A\/c xxx888: Rs\. \*0\.00\*/);
+  assert.match(csvA, /^id,user_id,type,status/);
+  assert.ok(csvA.includes(userA.userId));
+  assert.ok(!csvA.includes(userB.userId));
+  assert.match(csvA, /Available Balance in A\/c xxx888: Rs\. \*0\.00\*/);
 });
 
-test('GET /bank/api/status and /bank/api/docs work', async () => {
-  const status = await (await call('/bank/api/status')).json();
-  assert.equal(status.data.connected, true);
-  assert.equal(status.data.mode, 'cloudflare-worker');
+test('logout revokes only that user tokens and keeps payment records', async () => {
+  const userA = await login();
+  const userB = await login();
+  await call('/bank/api/checkblance', { headers: { 'x-api-key': userA.apiKey } });
+  await call('/bank/api/checkblance', { headers: { 'x-api-key': userB.apiKey } });
 
-  const docs = await (await call('/bank/api/docs')).json();
-  const paths = docs.data.endpoints.map(item => item.path);
-  assert.ok(paths.includes('/bank/api/checkblance'));
-  assert.ok(paths.includes('/bank/api/login'));
+  const logoutRes = await call('/logout', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': userA.apiKey },
+    body: '{}',
+  });
+  const logout = await logoutRes.json();
+  assert.equal(logoutRes.status, 200);
+  assert.equal(logout.sessionDeleted, true);
+  assert.equal(logout.tokenRevoked, true);
+  assert.equal(logout.excelPreserved, true);
+
+  assert.equal((await call('/bank/api/history', { headers: { 'x-api-key': userA.apiKey } })).status, 401);
+  assert.equal((await call('/bank/api/history', { headers: { 'x-api-key': userB.apiKey } })).status, 200);
+  const historyB = await (await call('/bank/api/history', { headers: { 'x-api-key': userB.apiKey } })).json();
+  assert.equal(historyB.total, 1); // payment Excel preserved
 });
 
-test('API_KEY protects API routes when configured', async () => {
-  const securedEnv = { ...env, API_KEY: 'secret-key' };
+test('optional admin API_KEY bypasses login tokens', async () => {
+  const securedEnv = { ...env, API_KEY: 'admin-secret-key' };
   const denied = await handleRequest(request('/bank/api/checkblance'), securedEnv, { fetchImpl });
   assert.equal(denied.status, 401);
-  assert.equal((await denied.json()).error.code, 'UNAUTHORIZED');
-
   const allowed = await handleRequest(
-    request('/bank/api/checkblance', { headers: { 'x-api-key': 'secret-key' } }),
+    request('/bank/api/checkblance', { headers: { 'x-api-key': 'admin-secret-key' } }),
     securedEnv,
     { fetchImpl },
   );
   assert.equal(allowed.status, 200);
 });
 
+test('GET /bank/api/status and /bank/api/docs describe token auth', async () => {
+  const { apiKey } = await login();
+  const headers = { 'x-api-key': apiKey };
+  const status = await (await call('/bank/api/status', { headers })).json();
+  assert.equal(status.data.connected, true);
+  assert.equal(status.data.mode, 'cloudflare-worker');
+
+  const docs = await (await call('/bank/api/docs', { headers })).json();
+  assert.equal(docs.data.authentication.type, 'opaque-token');
+  assert.equal(docs.data.authentication.decodable, false);
+});
+
 test('OPTIONS returns CORS headers and unknown routes return JSON 404', async () => {
+  const { apiKey } = await login();
   const opt = await call('/bank/api/checkblance', { method: 'OPTIONS' });
   assert.equal(opt.status, 204);
   assert.ok(opt.headers.get('Access-Control-Allow-Origin'));
 
-  const missing = await call('/bank/api/unknown');
+  const missing = await call('/bank/api/unknown', { headers: { 'x-api-key': apiKey } });
   assert.equal(missing.status, 404);
   assert.equal((await missing.json()).error.code, 'NOT_FOUND');
 });

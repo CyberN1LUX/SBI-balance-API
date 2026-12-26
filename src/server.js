@@ -8,6 +8,8 @@ import { MessageStore } from './db/store.js';
 import { EventBus } from './events/bus.js';
 import { WhatsAppManager } from './whatsapp/manager.js';
 import { apiKeyAuth } from './middleware/apiKey.js';
+import { TokenStore } from './auth/tokens.js';
+import { createLoginTokenAuth } from './middleware/loginToken.js';
 import { createApiRouter } from './routes/api.js';
 import { SbiRecordStore } from './bank/store.js';
 import { SbiTransport } from './bank/transport.js';
@@ -23,9 +25,11 @@ export function createApp() {
     dbPath: config.sbiRecordsDbPath,
     csvPath: config.sbiCsvPath,
   });
+  const tokens = new TokenStore(config.authDbPath);
+  const loginToken = createLoginTokenAuth(tokens);
   const transport = new SbiTransport({ manager });
   const sbi = new SbiService({ transport, records: sbiStore });
-  const bankHandlers = createBankHandlers({ sbi, records: sbiStore, transport, store });
+  const bankHandlers = createBankHandlers({ sbi, records: sbiStore, transport, store, tokens });
 
   const app = express();
   if (config.trustProxy) app.set('trust proxy', 1);
@@ -50,14 +54,7 @@ export function createApp() {
   });
   app.use('/api', createApiRouter({ manager, store, bus }));
 
-  app.use('/bank/api', apiKeyAuth);
-  app.use((req, res, next) => {
-    if (['/login', '/logout', '/checkblance', '/ministatement', '/history', '/status', '/docs'].includes(req.path)) {
-      return apiKeyAuth(req, res, next);
-    }
-    return next();
-  });
-  const bankRouter = createBankRouter({ handlers: bankHandlers });
+  const bankRouter = createBankRouter({ handlers: bankHandlers, loginToken });
   app.use('/bank', bankRouter);
   app.use('/', bankRouter);
 
@@ -66,6 +63,7 @@ export function createApp() {
       ok: true,
       service: config.name,
       version: config.version,
+      auth: 'Call /login to receive a unique opaque API key (token). Send it as x-api-key on every other API call.',
       docs: '/bank/api/docs',
       endpoints: [
         '/bank/api/login', '/bank/api/logout',
@@ -95,11 +93,11 @@ export function createApp() {
     });
   });
 
-  return { app, manager, store, bus, sbiStore, transport, sbi };
+  return { app, manager, store, bus, sbiStore, tokens, transport, sbi };
 }
 
 async function main() {
-  const { app, manager, store, bus, sbiStore, transport } = createApp();
+  const { app, manager, store, bus, sbiStore, tokens, transport } = createApp();
 
   const server = app.listen(config.port, config.host, () => {
     logger.info(
@@ -123,6 +121,7 @@ async function main() {
       await manager.stop();
       store.close();
       sbiStore.close();
+      tokens.close();
       bus.close();
       clearTimeout(timeout);
       process.exit(0);

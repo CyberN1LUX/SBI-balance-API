@@ -5,6 +5,7 @@ import { logger } from '../log.js';
 
 const CSV_COLUMNS = [
   'id',
+  'user_id',
   'type',
   'status',
   'recipient',
@@ -43,6 +44,7 @@ export class SbiRecordStore {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS sbi_records (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT,
         type TEXT NOT NULL,
         status TEXT NOT NULL,
         recipient TEXT,
@@ -59,7 +61,13 @@ export class SbiRecordStore {
         created_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS idx_sbi_records_type ON sbi_records(type, id DESC);
+      CREATE INDEX IF NOT EXISTS idx_sbi_records_user ON sbi_records(user_id, id DESC);
     `);
+    try {
+      this.db.exec('ALTER TABLE sbi_records ADD COLUMN user_id TEXT;');
+    } catch {
+      // column already exists
+    }
   }
 
   _ensureCsvHeader() {
@@ -108,9 +116,9 @@ export class SbiRecordStore {
     const rows = lines.slice(1).map(line => this._parseCsvLine(line));
     const insert = this.db.prepare(`
       INSERT OR IGNORE INTO sbi_records
-        (id, type, status, recipient, sender, trigger, account, balance, currency,
+        (id, user_id, type, status, recipient, sender, trigger, account, balance, currency,
          transactions, message, statement, raw_messages, error, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     this.db.exec('BEGIN');
     try {
@@ -119,6 +127,7 @@ export class SbiRecordStore {
         const transactions = get('transactions');
         insert.run(
           Number(get('id')) || null,
+          get('user_id'),
           get('type') || 'statement',
           get('status') || 'success',
           get('recipient'),
@@ -154,10 +163,11 @@ export class SbiRecordStore {
     const createdAt = new Date().toISOString();
     const result = this.db.prepare(`
       INSERT INTO sbi_records
-        (type, status, recipient, sender, trigger, account, balance, currency,
+        (user_id, type, status, recipient, sender, trigger, account, balance, currency,
          transactions, message, statement, raw_messages, error, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
+      record.userId || null,
       record.type,
       record.status,
       record.recipient || null,
@@ -181,6 +191,7 @@ export class SbiRecordStore {
   _appendCsv(record) {
     const row = {
       id: record.id,
+      user_id: record.userId || null,
       type: record.type,
       status: record.status,
       recipient: record.recipient,
@@ -198,10 +209,14 @@ export class SbiRecordStore {
     fs.appendFileSync(this.csvPath, `${CSV_COLUMNS.map(col => csvCell(row[col])).join(',')}\n`, 'utf8');
   }
 
-  list({ type, limit = 100, offset = 0 } = {}) {
+  list({ type, limit = 100, offset = 0, userId = null } = {}) {
     this._syncFromCsv();
     const where = [];
     const params = [];
+    if (userId) {
+      where.push('user_id = ?');
+      params.push(userId);
+    }
     if (type === 'balance' || type === 'statement') {
       where.push('type = ?');
       params.push(type);
@@ -221,8 +236,8 @@ export class SbiRecordStore {
     };
   }
 
-  exportCsv({ type } = {}) {
-    const data = this.list({ type, limit: 500 });
+  exportCsv({ type, userId = null } = {}) {
+    const data = this.list({ type, limit: 500, userId });
     const header = CSV_COLUMNS.join(',');
     const lines = data.records.map(row => CSV_COLUMNS.map(col => csvCell(row[col] ?? '')).join(','));
     return `\uFEFF${[header, ...lines].join('\n')}\n`;
@@ -243,6 +258,8 @@ export class SbiRecordStore {
     }
     return {
       id: row.id,
+      user_id: row.user_id || null,
+      userId: row.user_id || null,
       type: row.type,
       status: row.status,
       recipient: row.recipient,

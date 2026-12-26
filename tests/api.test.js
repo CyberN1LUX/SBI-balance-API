@@ -13,6 +13,7 @@ process.env.SBI_MODE = 'direct';
 process.env.API_KEY = '';
 process.env.LOG_LEVEL = 'silent';
 process.env.SBI_RECORDS_DB_PATH = path.join(tmpDir, 'sbi-records.db');
+process.env.AUTH_DB_PATH = path.join(tmpDir, 'auth-tokens.db');
 process.env.SBI_CSV_PATH = path.join(tmpDir, 'sbi-records.csv');
 
 const { createApp } = await import('../src/server.js');
@@ -21,7 +22,7 @@ const { labelForStatus } = await import('../src/utils/message.js');
 const { apiKeyAuth } = await import('../src/middleware/apiKey.js');
 const { config } = await import('../src/config.js');
 
-const { app, store, bus, sbiStore, transport } = createApp();
+const { app, store, bus, sbiStore, tokens, transport } = createApp();
 transport.login = async () => ({
   success: true,
   status: 'qr_generated',
@@ -41,9 +42,21 @@ test.after(() => {
   server.close();
   store.close();
   sbiStore.close();
+  tokens.close();
   bus.close();
-  fs.rmSync(tmpDir, { recursive: true, force: true });
+  try {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  } catch {
+    // Windows may keep SQLite WAL handles briefly after close
+  }
 });
+
+async function loginKey() {
+  const res = await fetch(`${baseUrl}/login`);
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  return body.apiKey;
+}
 
 test('GET /api/health', async () => {
   const res = await fetch(`${baseUrl}/api/health`);
@@ -105,16 +118,20 @@ test('GET / returns API info', async () => {
   assert.ok(body.endpoints.includes('/bank/api/checkblance'));
 });
 
-test('GET /bank/api/docs lists curl endpoints', async () => {
-  const res = await fetch(`${baseUrl}/bank/api/docs`);
+test('GET /bank/api/docs lists curl endpoints and requires a token', async () => {
+  const denied = await fetch(`${baseUrl}/bank/api/docs`);
+  assert.equal(denied.status, 401);
+  const key = await loginKey();
+  const res = await fetch(`${baseUrl}/bank/api/docs`, { headers: { 'x-api-key': key } });
   const body = await res.json();
   assert.equal(res.status, 200);
   const paths = body.data.endpoints.map(item => item.path);
   assert.ok(paths.includes('/bank/api/checkblance'));
   assert.ok(paths.includes('/bank/api/ministatement'));
+  assert.equal(body.data.authentication.type, 'opaque-token');
 });
 
-test('GET /bank/api/login and /login return inline QR', async () => {
+test('GET /bank/api/login and /login return inline QR and opaque token', async () => {
   for (const path of ['/bank/api/login', '/login']) {
     const res = await fetch(`${baseUrl}${path}`);
     const body = await res.json();
@@ -124,24 +141,43 @@ test('GET /bank/api/login and /login return inline QR', async () => {
     assert.equal(body.qr, 'data:image/png;base64,TESTQR');
     assert.equal(body.downloadable, false);
     assert.equal(body.excelPreserved, true);
+    assert.equal(body.tokenType, 'opaque');
+    assert.equal(body.tokenLength, 96);
+    assert.match(body.apiKey, /^[0-9a-f]{96}$/);
+    assert.equal(body.token, body.apiKey);
+    assert.match(body.userId, /^usr_[0-9a-f]{48}$/);
   }
 });
 
-test('GET /bank/api/logout and /logout delete data and keep Excel', async () => {
-  for (const path of ['/bank/api/logout', '/logout']) {
+test('protected endpoints reject missing or invalid tokens', async () => {
+  for (const path of ['/bank/api/checkblance', '/ministatement', '/history', '/status', '/logout']) {
     const res = await fetch(`${baseUrl}${path}`);
+    assert.equal(res.status, 401, path);
+    assert.equal((await res.json()).error.code, 'UNAUTHORIZED');
+  }
+  const invalid = await fetch(`${baseUrl}/bank/api/status`, { headers: { 'x-api-key': 'wrong' } });
+  assert.equal(invalid.status, 401);
+});
+
+test('GET /bank/api/logout and /logout delete data, revoke token and keep Excel', async () => {
+  for (const path of ['/bank/api/logout', '/logout']) {
+    const key = await loginKey();
+    const res = await fetch(`${baseUrl}${path}`, { headers: { 'x-api-key': key } });
     const body = await res.json();
     assert.equal(res.status, 200);
     assert.equal(body.success, true);
     assert.equal(body.sessionDeleted, true);
     assert.equal(body.excelPreserved, true);
+    assert.equal(body.tokenRevoked, true);
     assert.ok(body.excelFile.endsWith('sbi-records.csv'));
+    assert.equal((await fetch(`${baseUrl}/bank/api/history`, { headers: { 'x-api-key': key } })).status, 401);
   }
 });
 
 test('normal URL aliases work for checkblance and ministatement', async () => {
+  const key = await loginKey();
   for (const path of ['/bank/api/checkblance', '/checkblance', '/bank/api/ministatement', '/ministatement']) {
-    const res = await fetch(`${baseUrl}${path}`);
+    const res = await fetch(`${baseUrl}${path}`, { headers: { 'x-api-key': key } });
     const body = await res.json();
     assert.equal(res.status, 503);
     assert.equal(body.error.code, 'NOT_CONNECTED');
@@ -149,9 +185,10 @@ test('normal URL aliases work for checkblance and ministatement', async () => {
 });
 
 test('POST /bank/api/checkblance requires an active connection', async () => {
+  const key = await loginKey();
   const res = await fetch(`${baseUrl}/bank/api/checkblance`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-api-key': key },
     body: JSON.stringify({}),
   });
   const body = await res.json();

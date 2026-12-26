@@ -28,6 +28,7 @@ export const config = {
   sessionDbPath: process.env.SESSION_DB_PATH || path.join(DATA_DIR, 'baileys-session.db'),
   messagesDbPath: process.env.MESSAGES_DB_PATH || path.join(DATA_DIR, 'messages.db'),
   sbiRecordsDbPath: process.env.SBI_RECORDS_DB_PATH || path.join(DATA_DIR, 'sbi-records.db'),
+  authDbPath: process.env.AUTH_DB_PATH || path.join(DATA_DIR, 'auth-tokens.db'),
   sbiCsvPath: process.env.SBI_CSV_PATH || path.join(DATA_DIR, 'sbi-records.csv'),
   // direct = run Baileys inside this server (default for standalone VPS hosting)
   // bridge = use a separate running N1LUX WhatsApp API at BRIDGE_BASE_URL over HTTP/SSE

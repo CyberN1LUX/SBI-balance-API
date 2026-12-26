@@ -31,7 +31,7 @@ export class SbiService {
     return this._execute({ type: 'statement', ...options });
   }
 
-  async _execute({ type, number, message, timeoutMs } = {}) {
+  async _execute({ type, number, message, timeoutMs, userId = null } = {}) {
     if (!(await this.transport.isConnected())) {
       throw new ApiError(503, 'WhatsApp is not connected. Scan the QR code first.', 'NOT_CONNECTED');
     }
@@ -87,6 +87,7 @@ export class SbiService {
       if (!reply) {
         const error = `Timed out after ${limitMs} ms waiting for SBI ${type} reply on WhatsApp.`;
         const recordId = this.records.save({
+          userId,
           type,
           status: 'timeout',
           recipient: targetJid,
@@ -125,7 +126,9 @@ export class SbiService {
           receivedAt: new Date(reply.receivedAtMs).toISOString(),
           durationMs: reply.receivedAtMs - startedAtMs,
         };
+        result.userId = userId;
         result.recordId = this.records.save({
+          userId,
           type,
           status: 'success',
           recipient: targetJid,
@@ -166,7 +169,9 @@ export class SbiService {
         receivedAt: new Date(reply.receivedAtMs).toISOString(),
         durationMs: reply.receivedAtMs - startedAtMs,
       };
+      result.userId = userId;
       result.recordId = this.records.save({
+        userId,
         type,
         status: 'success',
         recipient: targetJid,
@@ -235,6 +240,15 @@ export class SbiService {
     return {
       service: config.name,
       basePath: '/bank/api',
+      authentication: {
+        type: 'opaque-token',
+        tokenLength: 96,
+        decodable: false,
+        howToGet: 'GET or POST /login returns a unique 96-character random apiKey/token plus inline QR.',
+        howToUse: 'Send "x-api-key: <apiKey>", "Authorization: Bearer <apiKey>" or "?apiKey=<apiKey>" on all endpoints except /login and /health.',
+        userIsolation: 'Each login creates a separate userId. /history and /export.csv return only that user\'s records; /logout revokes that user\'s tokens.',
+        storage: 'Only SHA-256 hashes are stored in SQLite (auth-tokens.db).',
+      },
       whatsappSession: {
         mode: this.transport.activeMode,
         bridgeBaseUrl: this.transport.activeMode === 'bridge' ? config.bridgeBaseUrl : null,
@@ -270,7 +284,7 @@ export class SbiService {
           description: 'Send BAL to SBI WhatsApp number and return the exact Available Balance reply as JSON.',
           body: { number: config.sbiNumber, message: config.sbiBalanceMessage, timeoutMs: config.sbiWaitTimeoutMs },
           alias: '/checkblance',
-          exampleCurl: `curl.exe http://localhost:${config.port}/bank/api/checkblance`,
+          exampleCurl: `curl.exe -H "x-api-key: $key" http://localhost:${config.port}/bank/api/checkblance`,
         },
         {
           method: 'POST|GET',
@@ -278,7 +292,7 @@ export class SbiService {
           description: 'Send 98 (Get Mini Statement) to SBI WhatsApp number and return full statement JSON.',
           body: { number: config.sbiNumber, message: config.sbiStatementMessage, timeoutMs: config.sbiWaitTimeoutMs },
           alias: '/ministatement',
-          exampleCurl: `curl.exe http://localhost:${config.port}/bank/api/ministatement`,
+          exampleCurl: `curl.exe -H "x-api-key: $key" http://localhost:${config.port}/bank/api/ministatement`,
         },
         {
           method: 'GET',
@@ -297,6 +311,7 @@ export class SbiService {
         },
       ],
       storage: {
+        authTokensSqlite: config.authDbPath,
         sqlite: config.sbiRecordsDbPath,
         excelCsv: config.sbiCsvPath,
       },

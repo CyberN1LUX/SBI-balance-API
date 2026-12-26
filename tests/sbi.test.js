@@ -146,7 +146,7 @@ test('records are stored in SQLite and Excel-compatible CSV', () => {
   assert.equal(balanceRows.records[0].balance, '0.00');
 
   const csv = fs.readFileSync(config.sbiCsvPath, 'utf8');
-  assert.match(csv, /^\uFEFFid,type,status,recipient/);
+  assert.match(csv, /^\uFEFFid,user_id,type,status,recipient/);
   assert.match(csv, /Available Balance in A\/c xxx888: Rs\. \*0\.00\*/);
   assert.match(csv, /24\/12\/2026: 626\.03 DR,BY TRFR/);
 });

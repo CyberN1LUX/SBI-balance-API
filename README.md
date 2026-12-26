@@ -37,7 +37,7 @@ This repository is a **Cloudflare Worker** that exposes the **exact same endpoin
 | 🧾 **Get Mini Statement** | Sends `Get Mini Statement??` (alias `98`) to SBI over WhatsApp, parses the reply into structured `transactions[]` (date / amount / DR-CR / narration) + raw `statement` text, and saves every run to D1 — [details ↓](#-mini-statement-feature-) |
 | 🗄️ **Payment History in D1** | Every successful balance/statement query is saved to a **Cloudflare D1** database |
 | 📊 **Excel Export** | `/export.csv` downloads all records as an **Excel-compatible CSV** (UTF-8 BOM) |
-| 🖥️ **Web Dashboard** | A dark, neon-themed dashboard at `/` with one-click buttons + live status badge |
+| 📘 **Documentation Homepage** | Dark neon **docs-only** page at `/` with repo URL, diagrams, token auth, endpoints, curl & JSON examples |
 | 🔐 **Opaque Login Token Auth** | `/login` issues a unique **96-char random non-decodable API key** per user; required on every other API call; users & records stay separate |
 | 🌍 **CORS enabled** | Works directly from any browser or mobile app |
 
@@ -67,10 +67,13 @@ Expose the Node backend publicly with a **Cloudflare Tunnel** and set `BACKEND_U
 │   ├── auth.js       # Opaque token generation, SHA-256 hash lookup, per-user isolation
 │   ├── backend.js    # BackendClient — HTTP bridge to the Node/Baileys backend
 │   ├── records.js    # PaymentRecords — D1 store, per-user history & Excel CSV export
+│   ├── diagrams.js   # Self-contained SVG illustrations (also in docs/images/)
 │   ├── http.js       # json/html helpers, CORS, timing-safe API key check
-│   └── page.js       # Neon-themed web dashboard (inline QR, saves & sends token)
+│   └── page.js       # Documentation-only homepage (repo URL, diagrams, API guide)
+├── scripts/
+│   └── write-diagrams.js # Regenerates docs/images/*.svg from src/diagrams.js
 ├── tests/
-│   └── worker.test.js# 14 unit/integration tests (mocked fetch + mock D1)
+│   └── worker.test.js# 15 unit/integration tests (mocked fetch + mock D1)
 ├── schema.sql        # D1 tables: auth_tokens + sbi_records (with user_id)
 ├── docs/images/      # Architecture, login, request & mini-statement flow diagrams
 ├── wrangler.toml     # Worker name, D1 binding (DB → sbi-records)
@@ -124,7 +127,7 @@ All endpoints accept **GET or POST** (normal URL format). Every path has both th
 | `/bank/api/status` | `/status` | ✅ | WhatsApp connection status via backend |
 | `/bank/api/docs` | `/docs` | ✅ | Machine-readable endpoint reference |
 | `/health` | — | — | Worker health check (public) |
-| `/` · `/qr` · `/dashboard` | — | — | 🖥️ Web dashboard showing the QR inline (stores the token in the browser) |
+| `/` · `/qr` · `/dashboard` | — | — | 📘 Documentation-only homepage (repo URL, diagrams, auth, endpoints, curl); `/?format=json` for JSON index |
 
 ### 🔄 Request lifecycle (Check Balance)
 
@@ -201,7 +204,7 @@ The **Get Mini Statement** endpoint is the heart of this API. It asks SBI's What
 - 📊 Download all statements as Excel-ready CSV: `GET /bank/api/export.csv`
 - ♻️ Statements **survive `/logout`** — only the WhatsApp session is deleted, never the records
 - ⏱️ Timeout per statement request: **60 seconds** (the bank can take a few seconds to reply)
-- 🖥️ One click on the dashboard (**https://nixpay.n1lux.in**) → **"Get Mini Statement"** button
+- 🖥️ Call `POST https://nixpay.n1lux.in/bank/api/ministatement` with your `x-api-key` token (see [documentation homepage](#-documentation-homepage))
 
 ---
 
@@ -329,30 +332,29 @@ Indexed on `(type, id DESC)` and `(user_id, id DESC)` for fast per-user filtered
 
 ---
 
-## 🖥️ Web Dashboard
+## 📘 Documentation Homepage
 
-Open the live dashboard in a browser: **https://nixpay.n1lux.in** (root, `/qr` or `/dashboard` — `Accept: text/html`)
+**https://nixpay.n1lux.in/** (`/` · `/qr` · `/dashboard`) is a **documentation-only** page — no interactive login/QR or API buttons. It shows the [GitHub repository](https://github.com/CyberN1LUX/SBI-balance-API) URL, live URL, architecture, opaque token auth, quickstart curl, endpoints, example JSON responses, mini-statement guide, D1 schema, deploy steps and security notes. `?format=json` returns a machine-readable JSON index for API clients.
 
-- 🌒 Dark neon UI (cyan `#00D4FF` on navy `#060B18`, glassmorphism cards)
-- 📱 **Generate New QR** button renders the QR inline in the page
-- 🔐 Stores the token from `/login` in the browser and sends it as `x-api-key` on every API call
-- 💰 One-click **Check Balance** / **Get Mini Statement** / **Payment History** (scoped to your user)
-- 🟢 Live status badge polling `/bank/api/status`
-- 🧾 Pretty-printed JSON output panel
+![Architecture & Token Docs](docs/images/docs-overview.svg)
 
-The root URL returns JSON for API clients and HTML for browsers — same endpoint, content-negotiated.
+![Opaque Token Authentication](docs/images/docs-token-flow.svg)
+
+![Mini Statement Flow](docs/images/docs-statement-flow.svg)
+
+Diagrams are self-contained SVGs generated from [`src/diagrams.js`](src/diagrams.js) via `node scripts/write-diagrams.js`, embedded inline in the homepage and also served at `/docs/images/*.svg`. Documentation research was assisted by Google Gemini's `v1beta/interactions` API (`gemini-3.1-flash-lite`); raster image models on the free tier were rate-limited, so crisp vector SVG diagrams were authored instead.
 
 ---
 
 ## ✅ Testing
 
-14 tests in [`tests/worker.test.js`](tests/worker.test.js) run with the built-in Node test runner using a **mocked `fetch`** (fake backend) and a **mock D1** — no Cloudflare account needed:
+15 tests in [`tests/worker.test.js`](tests/worker.test.js) run with the built-in Node test runner using a **mocked `fetch`** (fake backend) and a **mock D1** — no Cloudflare account needed:
 
 ```bash
 npm test
 ```
 
-Covered: health, JSON-vs-HTML negotiation, QR dashboard, opaque 96-char token issuance, 401 on missing/invalid tokens, x-api-key / Bearer / query auth, logout revoking only that user's tokens, balance save-to-D1, statement aliases, per-user history and CSV isolation, admin `API_KEY`, status/docs, CORS/OPTIONS, 404 handling, and the default Worker export.
+Covered: health, documentation-only homepage + repo URL + SVG diagrams, `/docs/images/*.svg`, opaque 96-char token issuance, 401 on missing/invalid tokens, x-api-key / Bearer / query auth, logout revoking only that user's tokens, balance save-to-D1, statement aliases, per-user history and CSV isolation, admin `API_KEY`, status/docs, CORS/OPTIONS, 404 handling, and the default Worker export.
 
 ---
 

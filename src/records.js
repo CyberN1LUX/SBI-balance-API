@@ -1,5 +1,6 @@
 const CSV_COLUMNS = [
   'id',
+  'user_id',
   'type',
   'status',
   'recipient',
@@ -18,6 +19,7 @@ const CSV_COLUMNS = [
 const CREATE_TABLE_SQL = `
   CREATE TABLE IF NOT EXISTS sbi_records (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT,
     type TEXT NOT NULL,
     status TEXT NOT NULL,
     recipient TEXT,
@@ -50,6 +52,11 @@ export class PaymentRecords {
   async _ensureTable() {
     if (this._ready || !this.db) return;
     await this.db.prepare(CREATE_TABLE_SQL).run();
+    try {
+      await this.db.prepare('ALTER TABLE sbi_records ADD COLUMN user_id TEXT').run();
+    } catch {
+      // column already exists on newer schemas
+    }
     this._ready = true;
   }
 
@@ -58,10 +65,11 @@ export class PaymentRecords {
     const createdAt = new Date().toISOString();
     const result = await this.db.prepare(`
       INSERT INTO sbi_records
-        (type, status, recipient, sender, trigger, account, balance, currency,
+        (user_id, type, status, recipient, sender, trigger, account, balance, currency,
          transactions, message, statement, raw_messages, error, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
+      record.userId || null,
       record.type,
       record.status || 'success',
       record.recipient || null,
@@ -80,10 +88,14 @@ export class PaymentRecords {
     return Number(result?.meta?.last_row_id ?? 0) || null;
   }
 
-  async list({ type, limit = 100, offset = 0 } = {}) {
+  async list({ type, limit = 100, offset = 0, userId = null } = {}) {
     await this._ensureTable();
     const where = [];
     const params = [];
+    if (userId) {
+      where.push('user_id = ?');
+      params.push(userId);
+    }
     if (type === 'balance' || type === 'statement') {
       where.push('type = ?');
       params.push(type);
@@ -107,10 +119,20 @@ export class PaymentRecords {
     };
   }
 
-  async exportCsv({ type } = {}) {
+  async exportCsv({ type, userId = null } = {}) {
     await this._ensureTable();
-    const where = type === 'balance' || type === 'statement' ? 'WHERE type = ?' : '';
-    const params = where ? [type, 500, 0] : [500, 0];
+    const clauses = [];
+    const filterParams = [];
+    if (userId) {
+      clauses.push('user_id = ?');
+      filterParams.push(userId);
+    }
+    if (type === 'balance' || type === 'statement') {
+      clauses.push('type = ?');
+      filterParams.push(type);
+    }
+    const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+    const params = [...filterParams, 500, 0];
     const result = await this.db.prepare(`
       SELECT * FROM sbi_records ${where} ORDER BY id DESC LIMIT ? OFFSET ?
     `).bind(...params).all();
@@ -141,6 +163,7 @@ export class PaymentRecords {
     }
     return {
       id: row.id,
+      userId: row.user_id || null,
       type: row.type,
       status: row.status,
       recipient: row.recipient,

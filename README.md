@@ -2,7 +2,7 @@
 
 > **GitHub repo:** https://github.com/CyberN1LUX/SBI-balance-API  
 > **Live API & documentation:** https://nixpay.n1lux.in  
-> **Hosting:** normal **VPS** — Node.js + Express + Baileys + SQLite + Excel CSV (no serverless, no Cloudflare)
+> **Hosting:** normal **VPS** — Node.js + Express + Baileys + SQLite + Excel CSV (single process on your own server)
 
 Curl APIs for **SBI Available Balance** and **Get Mini Statement** over WhatsApp, running as a single standalone Node.js process on your own VPS. Every `/login` issues an **inline QR PNG** plus a unique **96-character opaque API token** (384 bits, not decodable); all other API calls require that token and keep each user's payment records separate.
 

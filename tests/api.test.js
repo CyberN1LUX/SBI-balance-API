@@ -110,12 +110,39 @@ test('unknown API route returns JSON 404', async () => {
   assert.equal(body.error.code, 'NOT_FOUND');
 });
 
-test('GET / returns API info', async () => {
-  const res = await fetch(`${baseUrl}/`);
+test('GET / serves the documentation-only VPS homepage', async () => {
+  for (const path of ['/', '/qr', '/dashboard']) {
+    const res = await fetch(`${baseUrl}${path}`);
+    assert.equal(res.status, 200, path);
+    assert.match(res.headers.get('content-type'), /text\/html/);
+    const html = await res.text();
+    assert.match(html, /SBI Blance API/);
+    assert.match(html, /https:\/\/github\.com\/CyberN1LUX\/SBI-balance-API/);
+    assert.match(html, /https:\/\/nixpay\.n1lux\.in/);
+    assert.match(html, /Self-Hosted VPS/);
+    assert.match(html, /data-copy/);
+    assert.doesNotMatch(html, /\/login["']\s*>[^<]*<(button|input)/i);
+  }
+});
+
+test('GET /?format=json returns the JSON docs index', async () => {
+  const res = await fetch(`${baseUrl}/?format=json`);
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.service, 'SBI Blance API');
+  assert.match(body.hosting, /VPS/);
   assert.ok(body.endpoints.includes('/bank/api/checkblance'));
+  assert.equal(body.diagrams.length, 3);
+});
+
+test('GET /docs/images/*.svg serves valid public diagram assets', async () => {
+  for (const file of ['docs-overview.svg', 'docs-token-flow.svg', 'docs-statement-flow.svg']) {
+    const res = await fetch(`${baseUrl}/docs/images/${file}`);
+    assert.equal(res.status, 200, file);
+    assert.match(res.headers.get('content-type'), /image\/svg\+xml/);
+    assert.match(await res.text(), /^<svg /);
+  }
+  assert.equal((await fetch(`${baseUrl}/docs/images/missing.svg`)).status, 404);
 });
 
 test('GET /bank/api/docs lists curl endpoints and requires a token', async () => {

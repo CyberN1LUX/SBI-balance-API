@@ -15,6 +15,8 @@ import { SbiRecordStore } from './bank/store.js';
 import { SbiTransport } from './bank/transport.js';
 import { SbiService } from './bank/sbi.js';
 import { createBankHandlers, createBankRouter } from './routes/bank.js';
+import { DIAGRAMS } from './diagrams.js';
+import { dashboardPage, REPO_URL, LIVE_URL } from './page.js';
 import { ApiError } from './utils/errors.js';
 
 export function createApp() {
@@ -58,21 +60,38 @@ export function createApp() {
   app.use('/bank', bankRouter);
   app.use('/', bankRouter);
 
-  app.get('/', (_req, res) => {
-    res.json({
-      ok: true,
-      service: config.name,
-      version: config.version,
-      auth: 'Call /login to receive a unique opaque API key (token). Send it as x-api-key on every other API call.',
-      docs: '/bank/api/docs',
-      endpoints: [
-        '/bank/api/login', '/bank/api/logout',
-        '/bank/api/checkblance', '/bank/api/ministatement',
-        '/bank/api/history', '/bank/api/export.csv', '/bank/api/status',
-      ],
-      aliases: ['/login', '/logout', '/checkblance', '/ministatement'],
-    });
+  // Documentation-only homepage and public SVG assets (no interactive API calls)
+  app.get('/docs/images/:file', (req, res, next) => {
+    const svg = DIAGRAMS[req.params.file];
+    if (!svg) return next();
+    res.type('image/svg+xml').send(svg);
   });
+
+  const docsIndex = () => ({
+    ok: true,
+    service: config.name,
+    version: config.version,
+    hosting: 'self-hosted VPS (Node.js + Express + Baileys + SQLite + Excel)',
+    repo: REPO_URL,
+    live: LIVE_URL,
+    auth: 'Call /login to receive a unique 96-char opaque API key. Send it as x-api-key on every other API call.',
+    docs: '/',
+    apiDocs: '/bank/api/docs (requires token)',
+    endpoints: [
+      '/bank/api/login', '/bank/api/logout',
+      '/bank/api/checkblance', '/bank/api/ministatement',
+      '/bank/api/history', '/bank/api/export.csv', '/bank/api/status',
+    ],
+    aliases: ['/login', '/logout', '/checkblance', '/ministatement'],
+    diagrams: Object.keys(DIAGRAMS).map(file => `/docs/images/${file}`),
+  });
+
+  for (const path of ['/', '/qr', '/dashboard']) {
+    app.get(path, (req, res) => {
+      if (path === '/' && req.query.format === 'json') return res.json(docsIndex());
+      res.type('html').send(dashboardPage());
+    });
+  }
 
   app.use((_req, _res, next) => next(new ApiError(404, 'Endpoint not found.', 'NOT_FOUND')));
 

@@ -37,7 +37,7 @@ const DASHBOARD_HTML = `<!doctype html>
       <section class="card">
         <h2>WhatsApp Login · New QR</h2>
         <div id="qrbox" class="qrbox"><span class="hint">Click “Generate New QR” to create a fresh session</span></div>
-        <p class="hint">Scan in WhatsApp → Linked Devices → Link a Device. The QR is shown inline (not downloadable). After scanning, status becomes <b>connected</b> and a new session is created.</p>
+        <p class="hint">Login returns an <b>inline QR</b> (not downloadable) and a unique <b>96-character opaque API token</b> saved in this browser. Scan in WhatsApp → Linked Devices → Link a Device; status becomes <b>connected</b> and a new session is created. Send the token as <code>x-api-key</code> on every API call.</p>
         <div class="row">
           <button id="btnLogin">Generate New QR</button>
           <button id="btnLogout" class="secondary">Logout (keep Payments Excel)</button>
@@ -58,15 +58,29 @@ const DASHBOARD_HTML = `<!doctype html>
     const out = document.getElementById('output');
     const badge = document.getElementById('statusBadge');
     const qrbox = document.getElementById('qrbox');
+    const TOKEN_KEY = 'sbi_api_token';
     let poll = null;
 
+    function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+    function authHeaders() {
+      const token = getToken();
+      return token ? { 'x-api-key': token } : {};
+    }
     function show(data) {
       out.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
     }
     async function call(path, options = {}) {
       try {
-        const res = await fetch(path, { ...options, headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
+        const res = await fetch(path, {
+          ...options,
+          headers: { 'Content-Type': 'application/json', ...authHeaders(), ...(options.headers || {}) },
+        });
         const data = await res.json().catch(() => ({ error: 'Non-JSON response' }));
+        if (res.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          show({ ...data, hint: 'Your token expired or was revoked. Click "Generate New QR" to login again.' });
+          return data;
+        }
         show(data);
         return data;
       } catch (err) {
@@ -79,7 +93,9 @@ const DASHBOARD_HTML = `<!doctype html>
       badge.className = connected ? 'badge on' : 'badge';
     }
     async function refreshStatus() {
-      const data = await fetch('/bank/api/status').then(r => r.json()).catch(() => null);
+      const res = await fetch('/bank/api/status', { headers: authHeaders() }).catch(() => null);
+      if (!res || res.status === 401) { setStatus('login required', false); return false; }
+      const data = await res.json().catch(() => null);
       const status = data?.data?.status || data?.status || 'disconnected';
       const connected = Boolean(data?.data?.connected ?? data?.connected);
       setStatus(status, connected);
@@ -91,14 +107,15 @@ const DASHBOARD_HTML = `<!doctype html>
         if (await refreshStatus()) {
           clearInterval(poll);
           poll = null;
-          out.textContent = 'WhatsApp connected! You can now call Check Balance / Get Mini Statement.';
+          out.textContent = 'WhatsApp connected! Your token is active; call Check Balance / Get Mini Statement.';
         }
       }, 2000);
     }
     document.getElementById('btnLogin').onclick = async () => {
-      out.textContent = 'Generating new QR…';
+      out.textContent = 'Generating new QR and API token…';
       const data = await call('/login', { method: 'POST', body: '{}' });
       if (data?.qr) {
+        if (data.apiKey) localStorage.setItem(TOKEN_KEY, data.apiKey);
         qrbox.innerHTML = '';
         const img = document.createElement('img');
         img.src = data.qr;
@@ -111,7 +128,8 @@ const DASHBOARD_HTML = `<!doctype html>
     document.getElementById('btnLogout').onclick = async () => {
       const data = await call('/logout', { method: 'POST', body: '{}' });
       if (data?.success) {
-        qrbox.innerHTML = '<span class="hint">Logged out. Payments Excel preserved.</span>';
+        localStorage.removeItem(TOKEN_KEY);
+        qrbox.innerHTML = '<span class="hint">Logged out and token revoked. Payments Excel preserved.</span>';
         setStatus('disconnected', false);
         if (poll) { clearInterval(poll); poll = null; }
       }

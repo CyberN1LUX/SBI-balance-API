@@ -1,0 +1,21 @@
+{
+  "name": "sbi-balance-api-worker",
+  "version": "1.0.0",
+  "description": "Cloudflare Worker API for SBI balance & mini statement using the same WhatsApp session",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test tests/*.test.js",
+    "db:init": "wrangler d1 execute sbi-records --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute sbi-records --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "license": "MIT"
+}

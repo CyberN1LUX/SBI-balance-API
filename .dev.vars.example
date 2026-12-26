@@ -1,0 +1,8 @@
+# Copy to .dev.vars for `wrangler dev`, or set with `wrangler secret put <NAME>` for production.
+
+# Public URL of the self-hosted Node SBI Blance API (e.g. Cloudflare Tunnel URL)
+BACKEND_URL=http://localhost:8081
+# Optional key if the Node backend has API_KEY set
+BACKEND_API_KEY=
+# Optional key to protect this Worker's API routes
+API_KEY=

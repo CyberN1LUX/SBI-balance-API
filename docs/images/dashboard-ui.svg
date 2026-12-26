@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="SBI Blance API dashboard UI preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#060D1B"/><stop offset="100%" stop-color="#0C1B35"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#4C8DFF"/>
+    </linearGradient>
+    <style>
+      text { font-family: 'Segoe UI', Inter, Arial, sans-serif; fill: #EAF4FF; }
+      .muted { fill: #95AACA; font-size: 13px; }
+      .h { font-size: 22px; font-weight: 700; }
+      .label { font-size: 13px; font-weight: 700; fill: #00D4FF; }
+      .mono { font-family: Consolas, monospace; font-size: 12px; fill: #CFE6FF; }
+      .card { fill: #0E1D36; stroke: #23426D; stroke-width: 1.2; }
+      .card2 { fill: #091528; stroke: #1E3A63; stroke-width: 1; }
+      .green { fill: #35E6A2; }
+      .red { fill: #FF7B95; }
+    </style>
+  </defs>
+  <rect width="1280" height="720" rx="22" fill="url(#bg)"/>
+  <rect x="24" y="20" width="1232" height="56" rx="14" class="card"/>
+  <rect x="42" y="32" width="32" height="32" rx="9" fill="url(#accent)"/>
+  <text x="58" y="54" text-anchor="middle" font-size="18" font-weight="900" fill="#06101F">N</text>
+  <text x="86" y="55" font-size="20" font-weight="800">N1LUX SBI Blance API</text>
+  <text x="340" y="54" class="muted">Documentation · VPS Hosting · Token Auth</text>
+  <rect x="1040" y="32" width="90" height="30" rx="8" fill="rgba(53,230,162,.12)" stroke="rgba(53,230,162,.4)"/>
+  <text x="1085" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#35E6A2">CONNECTED</text>
+  <rect x="1142" y="32" width="96" height="30" rx="8" fill="rgba(0,212,255,.10)" stroke="rgba(0,212,255,.35)"/>
+  <text x="1190" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#00D4FF">GitHub</text>
+
+  <!-- left nav -->
+  <rect x="24" y="96" width="220" height="600" rx="16" class="card"/>
+  <text x="48" y="132" class="label">DOCS NAVIGATION</text>
+  <g fill="#AFC4E2" font-size="14">
+    <text x="48" y="170">01 Overview</text>
+    <text x="48" y="202" fill="#00D4FF">02 Token Auth</text>
+    <text x="48" y="234">03 Quickstart</text>
+    <text x="48" y="266">04 Endpoints</text>
+    <text x="48" y="298">05 JSON Responses</text>
+    <text x="48" y="330">06 Mini Statement</text>
+    <text x="48" y="362">07 SQLite / Excel</text>
+    <text x="48" y="394">08 VPS Setup</text>
+  </g>
+  <rect x="44" y="430" width="180" height="96" rx="12" class="card2"/>
+  <text x="60" y="456" class="label">LIVE</text>
+  <text x="60" y="478" font-size="12" fill="#D8EAFF">https://nixpay.n1lux.in</text>
+  <text x="60" y="506" class="muted">Normal VPS hosting</text>
+
+  <!-- main cards -->
+  <rect x="264" y="96" width="620" height="250" rx="16" class="card"/>
+  <text x="292" y="132" class="h">Opaque Login Token</text>
+  <text x="292" y="158" class="muted">/login returns inline QR + unique 96-char random token (not decodable)</text>
+  <rect x="292" y="178" width="564" height="142" rx="12" class="card2"/>
+  <text x="314" y="206" class="mono">{</text>
+  <text x="330" y="226" class="mono">"apiKey": "9f1c...96-random-hex-chars...",</text>
+  <text x="330" y="246" class="mono">"tokenType": "opaque", "tokenLength": 96,</text>
+  <text x="330" y="266" class="mono">"userId": "usr_...48-random-hex...",</text>
+  <text x="330" y="286" class="mono">"qr": "data:image/png;base64,...", "display": "inline"</text>
+  <text x="314" y="306" class="mono">}</text>
+
+  <rect x="904" y="96" width="352" height="250" rx="16" class="card"/>
+  <text x="932" y="132" class="h">Endpoint Status</text>
+  <g font-size="13">
+    <text x="932" y="170" fill="#AFC4E2">/login</text><text x="1180" y="170" class="green">PUBLIC</text>
+    <text x="932" y="198" fill="#AFC4E2">/checkblance</text><text x="1168" y="198" fill="#00D4FF">TOKEN</text>
+    <text x="932" y="226" fill="#AFC4E2">/ministatement</text><text x="1168" y="226" fill="#00D4FF">TOKEN</text>
+    <text x="932" y="254" fill="#AFC4E2">/history</text><text x="1168" y="254" fill="#00D4FF">TOKEN</text>
+    <text x="932" y="282" fill="#AFC4E2">/export.csv</text><text x="1168" y="282" fill="#00D4FF">TOKEN</text>
+    <text x="932" y="310" fill="#AFC4E2">/logout</text><text x="1168" y="310" fill="#00D4FF">TOKEN</text>
+  </g>
+
+  <rect x="264" y="366" width="620" height="330" rx="16" class="card"/>
+  <text x="292" y="402" class="h">Balance / Mini Statement Response</text>
+  <text x="292" y="426" class="muted">Exact SBI WhatsApp reply parsed and saved per user</text>
+  <rect x="292" y="446" width="564" height="224" rx="12" class="card2"/>
+  <text x="314" y="474" class="mono">{ "success": true, "type": "balance",</text>
+  <text x="314" y="496" class="mono">  "account": "xxx888", "balance": "0.00", "currency": "INR",</text>
+  <text x="314" y="518" class="mono">  "message": "Dear Customer,</text>
+  <text x="314" y="540" class="mono">    Available Balance in A/c xxx888: Rs. *0.00*",</text>
+  <text x="314" y="568" class="mono">  "transactions": [{"date":"24/12/2026","amount":"626.03","type":"DR"}],</text>
+  <text x="314" y="590" class="mono">  "userId": "usr_...", "recordId": 2 }</text>
+  <text x="314" y="632" class="muted">Saved to SQLite (sbi-records.db) + Excel CSV (sbi-records.csv)</text>
+  <text x="314" y="654" class="muted">/logout deletes session but preserves payment Excel</text>
+
+  <rect x="904" y="366" width="352" height="330" rx="16" class="card"/>
+  <text x="932" y="402" class="h">VPS Setup</text>
+  <rect x="932" y="422" width="296" height="246" rx="12" class="card2"/>
+  <text x="952" y="450" class="mono" fill="#8FE7FF">git clone .../SBI-balance-API</text>
+  <text x="952" y="474" class="mono">cp .env.example .env</text>
+  <text x="952" y="498" class="mono">npm install</text>
+  <text x="952" y="522" class="mono">npm start   # :8081</text>
+  <text x="952" y="554" class="mono" fill="#8FE7FF">pm2 start src/server.js</text>
+  <text x="952" y="578" class="mono">nginx + certbot (HTTPS)</text>
+  <text x="952" y="610" class="mono">ufw allow 80,443/tcp</text>
+  <text x="952" y="642" class="muted">Node 24 · SQLite · Baileys</text>
+</svg>

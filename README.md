@@ -8,6 +8,8 @@ Curl APIs for **SBI Available Balance** and **Get Mini Statement** over WhatsApp
 
 The homepage `/` is **documentation-only** — repo link, live URL, architecture diagrams, auth, endpoints, curl examples, JSON responses, SQLite schema and VPS deployment steps. No login/QR/API buttons.
 
+![API Explainer UI](docs/images/api-explainer-ui.svg)
+
 ![VPS Architecture](docs/images/docs-overview.svg)
 
 ## Requirements
@@ -246,14 +248,23 @@ Copy `.env.example` to `.env`. Key variables:
 | `CORS_ORIGIN` | empty | Comma-separated allowed origins |
 | `LOG_LEVEL` | `info` | `trace`, `debug`, `info`, `warn`, `error`, `silent` |
 
-## Diagrams & Tests
+## UI Preview & Diagrams
 
-The three SVG diagrams in `docs/images/` are generated from `src/diagrams.js` and embedded inline by `src/page.js`:
+![Dashboard UI](docs/images/dashboard-ui.svg)
+
+The SVG diagrams in `docs/images/` are used by the docs homepage and README (VPS architecture, opaque token flow, mini-statement flow, and explainer/UI preview):
 
 ```bash
 node scripts/write-diagrams.js    # regenerate docs/images/docs-*.svg
 npm test                          # 33 tests: API, opaque tokens, isolation, parser, storage
 ```
+
+Files:
+- `docs/images/api-explainer-ui.svg` — full WhatsApp + SBI explainer (all-in-one flow)
+- `docs/images/dashboard-ui.svg` — docs/dashboard UI preview
+- `docs/images/docs-overview.svg` — VPS architecture
+- `docs/images/docs-token-flow.svg` — opaque token auth flow
+- `docs/images/docs-statement-flow.svg` — balance/mini-statement flow
 
 ## Security
 

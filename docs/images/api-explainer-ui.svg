@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="N1LUX SBI Blance API explainer">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06101F"/>
+      <stop offset="55%" stop-color="#0B1A33"/>
+      <stop offset="100%" stop-color="#081423"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00D4FF"/>
+      <stop offset="100%" stop-color="#4C8DFF"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12284A" stop-opacity=".96"/>
+      <stop offset="100%" stop-color="#09162B" stop-opacity=".96"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-20%" width="130%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#00D4FF" flood-opacity=".35"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#00D4FF"/>
+    </marker>
+    <style>
+      text { font-family: 'Segoe UI', Inter, Arial, sans-serif; fill: #EAF4FF; }
+      .muted { fill: #9AB2D3; }
+      .cyan { fill: #00D4FF; }
+      .green { fill: #25D366; }
+      .sbi { fill: #7EC8FF; }
+      .title { font-size: 38px; font-weight: 800; }
+      .sub { font-size: 18px; fill: #A9C0DF; }
+      .label { font-size: 18px; font-weight: 700; }
+      .small { font-size: 14px; fill: #A8BEDA; }
+      .tiny { font-size: 12px; fill: #8FA8C8; }
+      .mono { font-family: Consolas, 'Cascadia Code', monospace; }
+      .box { fill: url(#card); stroke: #24456F; stroke-width: 1.5; }
+      .box-hi { fill: url(#card); stroke: #00D4FF; stroke-width: 1.8; filter: url(#glow); }
+      .line { stroke: #00D4FF; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .line2 { stroke: #25D366; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .pill { fill: rgba(0,212,255,.10); stroke: rgba(0,212,255,.35); stroke-width: 1; }
+    </style>
+  </defs>
+
+  <!-- background -->
+  <rect width="1280" height="720" rx="24" fill="url(#bg)"/>
+  <circle cx="1120" cy="110" r="180" fill="#00D4FF" opacity=".05"/>
+  <circle cx="160" cy="620" r="220" fill="#4C8DFF" opacity=".05"/>
+  <rect x="36" y="28" width="1208" height="664" rx="20" fill="none" stroke="rgba(0,212,255,.18)" stroke-width="1"/>
+
+  <!-- header -->
+  <g transform="translate(52,58)">
+    <rect x="0" y="0" width="54" height="54" rx="14" fill="url(#cyan)"/>
+    <text x="27" y="36" text-anchor="middle" font-size="30" font-weight="900" fill="#06101F">N</text>
+    <text x="72" y="28" class="title">N1LUX <tspan class="cyan">SBI Blance API</tspan></text>
+    <text x="72" y="54" class="sub">Self-hosted VPS · WhatsApp Baileys · Opaque login tokens · SQLite + Excel records</text>
+  </g>
+
+  <!-- top badges -->
+  <g transform="translate(52,118)">
+    <rect class="pill" x="0" y="0" width="150" height="30" rx="15"/><text x="75" y="20" text-anchor="middle" class="tiny cyan">VPS: Node + Express</text>
+    <rect class="pill" x="162" y="0" width="128" height="30" rx="15"/><text x="226" y="20" text-anchor="middle" class="tiny cyan">96-char token</text>
+    <rect class="pill" x="302" y="0" width="138" height="30" rx="15"/><text x="371" y="20" text-anchor="middle" class="tiny cyan">SQLite + Excel CSV</text>
+    <rect class="pill" x="452" y="0" width="170" height="30" rx="15"/><text x="537" y="20" text-anchor="middle" class="tiny cyan">GET /login · /checkblance</text>
+  </g>
+
+  <!-- user / curl box -->
+  <g transform="translate(52,200)">
+    <rect class="box" x="0" y="0" width="250" height="250" rx="18"/>
+    <rect x="0" y="0" width="250" height="5" rx="2.5" fill="url(#cyan)"/>
+    <text x="125" y="42" text-anchor="middle" class="label">User / curl</text>
+    <text x="125" y="68" text-anchor="middle" class="small">Browser or terminal</text>
+    <rect x="24" y="92" width="202" height="38" rx="10" fill="#081325" stroke="#1D3A63"/>
+    <text x="38" y="116" class="tiny mono" fill="#8FE7FF">GET /login</text>
+    <rect x="24" y="140" width="202" height="38" rx="10" fill="#081325" stroke="#1D3A63"/>
+    <text x="38" y="164" class="tiny mono" fill="#8FE7FF">GET /checkblance</text>
+    <rect x="24" y="188" width="202" height="38" rx="10" fill="#081325" stroke="#1D3A63"/>
+    <text x="38" y="212" class="tiny mono" fill="#8FE7FF">GET /ministatement</text>
+  </g>
+
+  <!-- arrow user to VPS -->
+  <path d="M 305 325 L 392 325" class="line"/>
+  <text x="348" y="310" text-anchor="middle" class="tiny cyan">x-api-key</text>
+
+  <!-- VPS API box -->
+  <g transform="translate(396,180)">
+    <rect class="box-hi" x="0" y="0" width="320" height="300" rx="20"/>
+    <rect x="0" y="0" width="320" height="5" rx="2.5" fill="url(#cyan)"/>
+    <text x="160" y="42" text-anchor="middle" class="label">Your VPS (port 8081)</text>
+    <text x="160" y="66" text-anchor="middle" class="small">Express + Baileys + Token Auth</text>
+
+    <rect x="24" y="90" width="272" height="52" rx="12" fill="rgba(0,212,255,.08)" stroke="rgba(0,212,255,.28)"/>
+    <text x="160" y="112" text-anchor="middle" class="small" fill="#DFF6FF">/login → inline QR + opaque token</text>
+    <text x="160" y="131" text-anchor="middle" class="tiny">96 random hex chars · SHA-256 stored</text>
+
+    <rect x="24" y="154" width="272" height="52" rx="12" fill="rgba(37,211,102,.07)" stroke="rgba(37,211,102,.25)"/>
+    <text x="160" y="176" text-anchor="middle" class="small" fill="#DFFFEA">Baileys WhatsApp session</text>
+    <text x="160" y="195" text-anchor="middle" class="tiny">Sends message, waits for SBI reply</text>
+
+    <rect x="24" y="218" width="130" height="58" rx="12" fill="rgba(255,255,255,.04)" stroke="#24456F"/>
+    <text x="89" y="242" text-anchor="middle" class="small">SQLite</text>
+    <text x="89" y="262" text-anchor="middle" class="tiny">auth + records</text>
+
+    <rect x="166" y="218" width="130" height="58" rx="12" fill="rgba(255,255,255,.04)" stroke="#24456F"/>
+    <text x="231" y="242" text-anchor="middle" class="small">Excel CSV</text>
+    <text x="231" y="262" text-anchor="middle" class="tiny">sbi-records.csv</text>
+  </g>
+
+  <!-- arrow VPS to WhatsApp -->
+  <path d="M 719 300 L 812 300" class="line2"/>
+  <text x="765" y="284" text-anchor="middle" class="tiny green">WhatsApp Web</text>
+
+  <!-- WhatsApp box -->
+  <g transform="translate(816,200)">
+    <rect class="box" x="0" y="0" width="190" height="200" rx="18" stroke="#2A6A4A"/>
+    <rect x="0" y="0" width="190" height="5" rx="2.5" fill="#25D366"/>
+    <!-- WhatsApp logo mark (simplified) -->
+    <circle cx="95" cy="78" r="38" fill="#25D366"/>
+    <path d="M79 96 L84 84 C81 79 80 73 84 69 C89 64 97 63 104 67 C110 71 113 79 111 86 C109 94 102 100 94 100 C90 100 87 99 84 97 Z" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M89 79 C90 78 92 78 93 80 L95 84 C96 85 96 86 95 87 L93 89 C94 91 96 93 98 94 L100 92 C101 91 102 91 103 92 L107 94 C109 95 109 97 108 98 C106 101 102 102 98 101 C91 99 85 94 81 87 C78 82 78 77 81 74 C83 72 86 72 89 74 Z" fill="#FFFFFF"/>
+    <text x="95" y="145" text-anchor="middle" class="label">WhatsApp</text>
+    <text x="95" y="168" text-anchor="middle" class="small">Linked device</text>
+    <text x="95" y="186" text-anchor="middle" class="tiny green">Baileys session</text>
+  </g>
+
+  <!-- arrow WhatsApp to SBI -->
+  <path d="M 1009 300 L 1082 300" class="line"/>
+  <text x="1045" y="284" text-anchor="middle" class="tiny cyan">SBI reply</text>
+
+  <!-- SBI box -->
+  <g transform="translate(1086,200)">
+    <rect class="box" x="0" y="0" width="142" height="200" rx="18" stroke="#2E5F99"/>
+    <rect x="0" y="0" width="142" height="5" rx="2.5" fill="#4C8DFF"/>
+    <!-- SBI-style keyhole mark (simplified representational icon) -->
+    <circle cx="71" cy="72" r="38" fill="#1A4F9C" stroke="#7EC8FF" stroke-width="2"/>
+    <circle cx="71" cy="64" r="11" fill="#FFFFFF"/>
+    <path d="M63 95 L71 74 L79 95 Z" fill="#FFFFFF"/>
+    <circle cx="71" cy="72" r="30" fill="none" stroke="#7EC8FF" stroke-width="1.5" opacity=".7"/>
+    <text x="71" y="145" text-anchor="middle" class="label">SBI</text>
+    <text x="71" y="168" text-anchor="middle" class="small">WhatsApp Bank</text>
+    <text x="71" y="186" text-anchor="middle" class="tiny sbi">+91 90226 90226</text>
+  </g>
+
+  <!-- bottom flow / explanation -->
+  <g transform="translate(52,505)">
+    <rect class="box" x="0" y="0" width="1176" height="145" rx="18"/>
+    <text x="28" y="36" class="label cyan">How it works (all in one flow)</text>
+
+    <g transform="translate(28,58)">
+      <circle cx="14" cy="10" r="14" fill="rgba(0,212,255,.14)" stroke="#00D4FF"/>
+      <text x="14" y="15" text-anchor="middle" class="tiny cyan">1</text>
+      <text x="36" y="7" class="small" fill="#EAF4FF">Call <tspan class="mono cyan">/login</tspan> → get inline QR + unique opaque token</text>
+      <text x="36" y="28" class="tiny">Token is 96 random hex chars (not JWT). Only SHA-256 hash stored.</text>
+    </g>
+
+    <g transform="translate(420,58)">
+      <circle cx="14" cy="10" r="14" fill="rgba(37,211,102,.14)" stroke="#25D366"/>
+      <text x="14" y="15" text-anchor="middle" class="tiny green">2</text>
+      <text x="36" y="7" class="small" fill="#EAF4FF">Scan QR in WhatsApp → API sends to SBI</text>
+      <text x="36" y="28" class="tiny"><tspan class="mono">Get Balance??</tspan> or <tspan class="mono">Get Mini Statement??</tspan> (alias 98)</text>
+    </g>
+
+    <g transform="translate(800,58)">
+      <circle cx="14" cy="10" r="14" fill="rgba(76,141,255,.14)" stroke="#4C8DFF"/>
+      <text x="14" y="15" text-anchor="middle" class="tiny" fill="#7EC8FF">3</text>
+      <text x="36" y="7" class="small" fill="#EAF4FF">SBI replies → JSON parsed + saved per user</text>
+      <text x="36" y="28" class="tiny">Exact balance text / transactions[] saved in SQLite + Excel CSV.</text>
+    </g>
+
+    <text x="28" y="125" class="tiny muted">Public: /login, /, /api/health.  Protected: /checkblance, /ministatement, /history, /export.csv, /logout (x-api-key).  Repo: github.com/CyberN1LUX/SBI-balance-API</text>
+  </g>
+
+  <!-- footer note -->
+  <text x="640" y="690" text-anchor="middle" class="tiny muted">N1LUX · SBI Blance API · normal VPS hosting · WhatsApp/SBI icons are simplified representational marks for documentation</text>
+</svg>

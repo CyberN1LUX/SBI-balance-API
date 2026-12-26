@@ -130,6 +130,62 @@ export async function handleRequest(request, env = {}, { fetchImpl = fetch } = {
     if (STATEMENT_PATHS.has(path)) {
       return handleBankQuery(request, backend, records, 'statement');
     }
+    if (['/history', '/bank/api/history'].includes(path)) {
+      const data = await records.list({
+        type: url.searchParams.get('type'),
+        limit: url.searchParams.get('limit'),
+        offset: url.searchParams.get('offset'),
+      });
+      return json({ success: true, ...data }, 200, {}, request);
+    }
+    if (['/export.csv', '/bank/api/export.csv'].includes(path)) {
+      const csv = await records.exportCsv({ type: url.searchParams.get('type') });
+      return new Response(csv, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': 'attachment; filename="sbi-records.csv"',
+          'Cache-Control': 'no-store',
+          ...corsHeaders(request),
+        },
+      });
+    }
+    if (['/status', '/bank/api/status'].includes(path)) {
+      const data = await backend.status();
+      return json({
+        success: true,
+        data: {
+          ...(data?.data || {}),
+          mode: 'cloudflare-worker',
+          connected: Boolean(data?.data?.connected),
+          worker: true,
+          d1: true,
+        },
+      }, 200, {}, request);
+    }
+    if (['/docs', '/bank/api/docs'].includes(path)) {
+      return json({
+        success: true,
+        data: {
+          service: 'SBI Blance API (Cloudflare Worker)',
+          version: VERSION,
+          architecture: 'Edge Worker API + D1 payment records, bridged to the self-hosted Node/Baileys backend via BACKEND_URL',
+          basePath: '/bank/api',
+          aliases: ['/login', '/logout', '/checkblance', '/ministatement', '/history', '/export.csv', '/status', '/docs'],
+          endpoints: [
+            { method: 'GET|POST', path: '/bank/api/login', description: 'Create a new WhatsApp session and return an inline QR PNG data URL (not downloadable).' },
+            { method: 'GET|POST', path: '/bank/api/logout', description: 'Delete old session and WhatsApp data; keep payment Excel/D1 records.' },
+            { method: 'GET|POST', path: '/bank/api/checkblance', description: 'Send Get Balance?? to SBI and return exact balance JSON; save to D1.' },
+            { method: 'GET|POST', path: '/bank/api/ministatement', description: 'Send Get Mini Statement?? (alias 98) and return full statement JSON; save to D1.' },
+            { method: 'GET', path: '/bank/api/history', description: 'D1 payment records. Query: type=balance|statement, limit, offset' },
+            { method: 'GET', path: '/bank/api/export.csv', description: 'Download Excel-compatible CSV of D1 payment records.' },
+            { method: 'GET', path: '/bank/api/status', description: 'WhatsApp connection status through the backend.' },
+            { method: 'GET', path: '/health', description: 'Worker health check (no API key required).' },
+          ],
+          dashboard: '/',
+        },
+      }, 200, {}, request);
+    }
     return json({
       success: false,
       error: { code: 'NOT_FOUND', message: 'Endpoint not found.' },

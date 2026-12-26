@@ -2,7 +2,8 @@ import { BackendClient } from './backend.js';
 import { PaymentRecords } from './records.js';
 import { TokenStore, authenticate } from './auth.js';
 import { json, html, errorResponse, corsHeaders, readParams } from './http.js';
-import { dashboardPage } from './page.js';
+import { dashboardPage, REPO_URL, LIVE_URL } from './page.js';
+import { DIAGRAMS } from './diagrams.js';
 
 export const VERSION = '1.0.0';
 
@@ -116,26 +117,42 @@ export async function handleRequest(request, env = {}, { fetchImpl = fetch } = {
       }, 200, {}, request);
     }
 
-    if (path === '/') {
-      const wantsHtml = /\btext\/html\b/.test(request.headers.get('Accept') || '');
-      if (wantsHtml) return html(dashboardPage(), 200, request);
-      return json({
-        ok: true,
-        service: 'SBI Blance API (Cloudflare Worker)',
-        version: VERSION,
-        auth: 'Call /login to receive a unique opaque API key (token). Send it as x-api-key on every other API call.',
-        dashboard: '/',
-        docs: '/bank/api/docs',
-        endpoints: [
-          '/login', '/logout', '/checkblance', '/ministatement', '/history', '/export.csv', '/status', '/docs',
-          '/bank/api/login', '/bank/api/logout', '/bank/api/checkblance', '/bank/api/ministatement',
-          '/bank/api/history', '/bank/api/export.csv', '/bank/api/status', '/bank/api/docs',
-        ],
-      }, 200, {}, request);
+    if (path === '/' || path === '/qr' || path === '/dashboard') {
+      // Documentation-only homepage; ?format=json keeps a machine-readable index.
+      if (path === '/' && url.searchParams.get('format') === 'json') {
+        return json({
+          ok: true,
+          service: 'SBI Blance API (Cloudflare Worker)',
+          version: VERSION,
+          liveUrl: LIVE_URL,
+          repository: REPO_URL,
+          documentation: '/',
+          auth: 'Call /login to receive a unique opaque API key (token). Send it as x-api-key on every other API call.',
+          docs: '/bank/api/docs',
+          endpoints: [
+            '/login', '/logout', '/checkblance', '/ministatement', '/history', '/export.csv', '/status', '/docs',
+            '/bank/api/login', '/bank/api/logout', '/bank/api/checkblance', '/bank/api/ministatement',
+            '/bank/api/history', '/bank/api/export.csv', '/bank/api/status', '/bank/api/docs',
+          ],
+        }, 200, {}, request);
+      }
+      return html(dashboardPage(), 200, request);
     }
 
-    if (path === '/qr' || path === '/dashboard') {
-      return html(dashboardPage(), 200, request);
+    if (path.startsWith('/docs/images/')) {
+      const name = path.slice('/docs/images/'.length);
+      const svg = Object.hasOwn(DIAGRAMS, name) ? DIAGRAMS[name] : null;
+      if (!svg) {
+        return json({ success: false, error: { code: 'NOT_FOUND', message: 'Image not found.' } }, 404, {}, request);
+      }
+      return new Response(svg, {
+        status: 200,
+        headers: {
+          'Content-Type': 'image/svg+xml; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+          ...corsHeaders(request),
+        },
+      });
     }
 
     // /login is the only API route that does not require a token: it issues one.
@@ -198,6 +215,9 @@ export async function handleRequest(request, env = {}, { fetchImpl = fetch } = {
         data: {
           service: 'SBI Blance API (Cloudflare Worker)',
           version: VERSION,
+          liveUrl: LIVE_URL,
+          repository: REPO_URL,
+          documentation: '/',
           architecture: 'Edge Worker API + D1 payment records + opaque per-login token auth, bridged to the self-hosted Node/Baileys backend via BACKEND_URL',
           authentication: {
             type: 'opaque-token',

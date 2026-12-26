@@ -151,22 +151,40 @@ test('GET /health reports Worker status', async () => {
   assert.equal(body.status, 'connected');
 });
 
-test('GET / returns JSON for API calls and HTML dashboard for browsers', async () => {
-  const apiRes = await call('/');
-  const apiBody = await apiRes.json();
-  assert.equal(apiBody.service, 'SBI Blance API (Cloudflare Worker)');
-  assert.match(apiBody.auth, /opaque API key/);
-
-  const htmlRes = await call('/', { headers: { Accept: 'text/html' } });
+test('GET / serves documentation-only homepage with repo URL and diagrams', async () => {
+  const htmlRes = await call('/');
+  assert.equal(htmlRes.status, 200);
+  assert.match(htmlRes.headers.get('Content-Type'), /text\/html/);
   const text = await htmlRes.text();
-  assert.match(text, /<title>N1LUX · SBI Blance API/);
+  assert.match(text, /<title>N1LUX · SBI Blance API — Documentation<\/title>/);
+  assert.match(text, /https:\/\/github\.com\/CyberN1LUX\/SBI-balance-API/);
+  assert.match(text, /https:\/\/nixpay\.n1lux\.in/);
   assert.match(text, /96-character opaque API token/);
+  assert.match(text, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.doesNotMatch(text, /btnLogin|btnBalance|btnStatement/); // docs only, no interactive API buttons
+
+  const jsonRes = await call('/?format=json');
+  const apiBody = await jsonRes.json();
+  assert.equal(apiBody.repository, 'https://github.com/CyberN1LUX/SBI-balance-API');
+  assert.match(apiBody.auth, /opaque API key/);
 });
 
-test('GET /qr serves the inline QR web page', async () => {
-  const res = await call('/qr');
+test('GET /qr and /dashboard serve the documentation homepage', async () => {
+  for (const path of ['/qr', '/dashboard']) {
+    const res = await call(path);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /N1LUX · SBI Blance API — Documentation/);
+  }
+});
+
+test('GET /docs/images/*.svg serves diagram assets', async () => {
+  const res = await call('/docs/images/docs-overview.svg');
   assert.equal(res.status, 200);
-  assert.match(await res.text(), /img\.src = data\.qr/);
+  assert.match(res.headers.get('Content-Type'), /image\/svg\+xml/);
+  assert.match(await res.text(), /Edge Architecture/);
+
+  const missing = await call('/docs/images/not-found.svg');
+  assert.equal(missing.status, 404);
 });
 
 test('POST /login issues unique opaque 96-char tokens and inline QR', async () => {

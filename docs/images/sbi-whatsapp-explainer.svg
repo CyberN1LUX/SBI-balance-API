@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" role="img" aria-label="Complete SBI WhatsApp API explainer with official logos">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#060D1C"/><stop offset="55%" stop-color="#0B1A35"/><stop offset="100%" stop-color="#071326"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#4C8DFF"/>
+  </linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#102447"/><stop offset="100%" stop-color="#09162B"/>
+  </linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#00D4FF"/>
+  </marker>
+  <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#25D366"/>
+  </marker>
+  <style>
+    text { font-family: 'Segoe UI', Inter, Arial, sans-serif; fill: #EAF4FF; }
+    .muted { fill: #9AB2D3; }
+    .cyan { fill: #00D4FF; }
+    .green { fill: #25D366; }
+    .blue { fill: #7EC8FF; }
+    .title { font-size: 36px; font-weight: 800; }
+    .h2 { font-size: 22px; font-weight: 700; }
+    .label { font-size: 17px; font-weight: 700; }
+    .small { font-size: 14px; fill: #C4D7F0; }
+    .tiny { font-size: 12px; fill: #8FA8C8; }
+    .mono { font-family: Consolas, 'Cascadia Code', monospace; font-size: 13px; fill: #CFE6FF; }
+    .card { fill: url(#card); stroke: #24456F; stroke-width: 1.5; }
+    .card-hi { fill: url(#card); stroke: #00D4FF; stroke-width: 1.8; }
+    .pill { fill: rgba(0,212,255,.10); stroke: rgba(0,212,255,.35); stroke-width: 1; }
+    .line { stroke: #00D4FF; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+    .line-g { stroke: #25D366; stroke-width: 2.2; fill: none; marker-end: url(#arrowGreen); }
+  </style>
+</defs>
+<rect width="1280" height="800" rx="24" fill="url(#bg)"/>
+<rect x="34" y="26" width="1212" height="748" rx="20" fill="none" stroke="rgba(0,212,255,.18)"/>
+<g transform="translate(52,50)">
+    <rect x="0" y="0" width="54" height="54" rx="14" fill="url(#accent)"/>
+    <text x="27" y="36" text-anchor="middle" font-size="30" font-weight="900" fill="#06101F">N</text>
+    <text x="72" y="28" class="title">N1LUX <tspan class="cyan">SBI Blance API</tspan></text>
+    <text x="72" y="54" class="small">Self-hosted Node + Baileys · opaque login tokens · per-user SQLite + Excel records</text>
+  </g>
+
+<!-- brand strip -->
+<g transform="translate(52,134)">
+  <rect class="card" x="0" y="0" width="1176" height="86" rx="16"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzUuMjE2IDE3NS41NTIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9Ijg1LjkxNSIgeDI9Ijg2LjUzNSIgeTE9IjMyLjU2NyIgeTI9IjEzNy4wOTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1N2QxNjMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyM2IzM2EiLz48L2xpbmVhckdyYWRpZW50PjxmaWx0ZXIgaWQ9ImEiIHdpZHRoPSIxLjExNSIgaGVpZ2h0PSIxLjExNCIgeD0iLS4wNTciIHk9Ii0uMDU3IiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjMuNTMxIi8+PC9maWx0ZXI+PC9kZWZzPjxwYXRoIGZpbGw9IiNiM2IzYjMiIGQ9Im01NC41MzIgMTM4LjQ1IDIuMjM1IDEuMzI0YzkuMzg3IDUuNTcxIDIwLjE1IDguNTE4IDMxLjEyNiA4LjUyM2guMDIzYzMzLjcwNyAwIDYxLjEzOS0yNy40MjYgNjEuMTUzLTYxLjEzNS4wMDYtMTYuMzM1LTYuMzQ5LTMxLjY5Ni0xNy44OTUtNDMuMjUxQTYwLjc1IDYwLjc1IDAgMCAwIDg3Ljk0IDI1Ljk4M2MtMzMuNzMzIDAtNjEuMTY2IDI3LjQyMy02MS4xNzggNjEuMTNhNjAuOTggNjAuOTggMCAwIDAgOS4zNDkgMzIuNTM1bDEuNDU1IDIuMzEyLTYuMTc5IDIyLjU1OHptLTQwLjgxMSAyMy41NDRMMjQuMTYgMTIzLjg4Yy02LjQzOC0xMS4xNTQtOS44MjUtMjMuODA4LTkuODIxLTM2Ljc3Mi4wMTctNDAuNTU2IDMzLjAyMS03My41NSA3My41NzgtNzMuNTUgMTkuNjgxLjAxIDM4LjE1NCA3LjY2OSA1Mi4wNDcgMjEuNTcyczIxLjUzNyAzMi4zODMgMjEuNTMgNTIuMDM3Yy0uMDE4IDQwLjU1My0zMy4wMjcgNzMuNTUzLTczLjU3OCA3My41NTNoLS4wMzJjLTEyLjMxMy0uMDA1LTI0LjQxMi0zLjA5NC0zNS4xNTktOC45NTR6bTAgMCIgZmlsdGVyPSJ1cmwoI2EpIi8+PHBhdGggZmlsbD0iI2ZmZiIgZD0ibTEyLjk2NiAxNjEuMjM4IDEwLjQzOS0zOC4xMTRhNzMuNDIgNzMuNDIgMCAwIDEtOS44MjEtMzYuNzcyYy4wMTctNDAuNTU2IDMzLjAyMS03My41NSA3My41NzgtNzMuNTUgMTkuNjgxLjAxIDM4LjE1NCA3LjY2OSA1Mi4wNDcgMjEuNTcyczIxLjUzNyAzMi4zODMgMjEuNTMgNTIuMDM3Yy0uMDE4IDQwLjU1My0zMy4wMjcgNzMuNTUzLTczLjU3OCA3My41NTNoLS4wMzJjLTEyLjMxMy0uMDA1LTI0LjQxMi0zLjA5NC0zNS4xNTktOC45NTR6Ii8+PHBhdGggZmlsbD0idXJsKCNsaW5lYXJHcmFkaWVudDE3ODApIiBkPSJNODcuMTg0IDI1LjIyN2MtMzMuNzMzIDAtNjEuMTY2IDI3LjQyMy02MS4xNzggNjEuMTNhNjAuOTggNjAuOTggMCAwIDAgOS4zNDkgMzIuNTM1bDEuNDU1IDIuMzEyLTYuMTc5IDIyLjU1OSAyMy4xNDYtNi4wNjkgMi4yMzUgMS4zMjRjOS4zODcgNS41NzEgMjAuMTUgOC41MTggMzEuMTI2IDguNTI0aC4wMjNjMzMuNzA3IDAgNjEuMTQtMjcuNDI2IDYxLjE1My02MS4xMzVhNjAuNzUgNjAuNzUgMCAwIDAtMTcuODk1LTQzLjI1MSA2MC43NSA2MC43NSAwIDAgMC00My4yMzUtMTcuOTI5eiIvPjxwYXRoIGZpbGw9InVybCgjYikiIGQ9Ik04Ny4xODQgMjUuMjI3Yy0zMy43MzMgMC02MS4xNjYgMjcuNDIzLTYxLjE3OCA2MS4xM2E2MC45OCA2MC45OCAwIDAgMCA5LjM0OSAzMi41MzVsMS40NTUgMi4zMTMtNi4xNzkgMjIuNTU4IDIzLjE0Ni02LjA2OSAyLjIzNSAxLjMyNGM5LjM4NyA1LjU3MSAyMC4xNSA4LjUxNyAzMS4xMjYgOC41MjNoLjAyM2MzMy43MDcgMCA2MS4xNC0yNy40MjYgNjEuMTUzLTYxLjEzNWE2MC43NSA2MC43NSAwIDAgMC0xNy44OTUtNDMuMjUxIDYwLjc1IDYwLjc1IDAgMCAwLTQzLjIzNS0xNy45Mjh6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNjguNzcyIDU1LjYwM2MtMS4zNzgtMy4wNjEtMi44MjgtMy4xMjMtNC4xMzctMy4xNzZsLTMuNTI0LS4wNDNjLTEuMjI2IDAtMy4yMTguNDYtNC45MDIgMi4zcy02LjQzNSA2LjI4Ny02LjQzNSAxNS4zMzIgNi41ODggMTcuNzg1IDcuNTA2IDE5LjAxMyAxMi43MTggMjAuMzgxIDMxLjQwNSAyNy43NWMxNS41MjkgNi4xMjQgMTguNjg5IDQuOTA2IDIyLjA2MSA0LjZzMTAuODc3LTQuNDQ3IDEyLjQwOC04Ljc0IDEuNTMyLTcuOTcxIDEuMDczLTguNzQtMS42ODUtMS4yMjYtMy41MjUtMi4xNDYtMTAuODc3LTUuMzY3LTEyLjU2Mi01Ljk4MS0yLjkxLS45MTktNC4xMzcuOTIxLTQuNzQ2IDUuOTc5LTUuODE5IDcuMjA2LTIuMTQ0IDEuMzgxLTMuOTg0LjQ2Mi03Ljc2LTIuODYxLTE0Ljc4NC05LjEyNGMtNS40NjUtNC44NzMtOS4xNTQtMTAuODkxLTEwLjIyOC0xMi43M3MtLjExNC0yLjgzNS44MDgtMy43NTFjLjgyNS0uODI0IDEuODM4LTIuMTQ3IDIuNzU5LTMuMjJzMS4yMjQtMS44NCAxLjgzNi0zLjA2NS4zMDctMi4zMDEtLjE1My0zLjIyLTQuMDMyLTEwLjAxMS01LjY2Ni0xMy42NDciLz48L3N2Zz4=" x="26" y="13" width="60" height="60"/>
+  <text x="104" y="38" class="label">WhatsApp</text><text x="104" y="60" class="tiny">Baileys socket · linked device</text>
+  <text x="410" y="52" class="cyan" font-size="26" font-weight="800">&#8596;</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIj48cGF0aCBmaWxsPSIjMTZkIiBkPSJtMjM0LDQ5OWEyNDksMjQ5IDAgMSwxIDMyLDBWMjk1YTQ1LDQ1IDAgMSwwLTMyLDAiLz48L3N2Zz4=" x="470" y="13" width="60" height="60"/>
+  <image href="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhLS0gQ3JlYXRlZCB3aXRoIElua3NjYXBlIChodHRwOi8vd3d3Lmlua3NjYXBlLm9yZy8pIC0tPgoKPHN2ZwogICB3aWR0aD0iMzc3Ljk1Mjc2IgogICBoZWlnaHQ9IjEyOS40ODQ4IgogICB2aWV3Qm94PSIwIDAgMTAwIDM0LjI1OTUxOSIKICAgdmVyc2lvbj0iMS4xIgogICBpZD0ic3ZnOTk2OSIKICAgaW5rc2NhcGU6dmVyc2lvbj0iMS4xLjIgKGI4ZTI1YmU4MzMsIDIwMjItMDItMDUpIgogICBzb2RpcG9kaTpkb2NuYW1lPSJTdGF0ZV9CYW5rX29mX0luZGlhX2xvZ28uc3ZnIgogICB4bWxuczppbmtzY2FwZT0iaHR0cDovL3d3dy5pbmtzY2FwZS5vcmcvbmFtZXNwYWNlcy9pbmtzY2FwZSIKICAgeG1sbnM6c29kaXBvZGk9Imh0dHA6Ly9zb2RpcG9kaS5zb3VyY2Vmb3JnZS5uZXQvRFREL3NvZGlwb2RpLTAuZHRkIgogICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgIHhtbG5zOnN2Zz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIKICAgeG1sbnM6Y2M9Imh0dHA6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL25zIyIKICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIj4KICA8ZGVmcwogICAgIGlkPSJkZWZzOTk2MyIgLz4KICA8c29kaXBvZGk6bmFtZWR2aWV3CiAgICAgaWQ9ImJhc2UiCiAgICAgcGFnZWNvbG9yPSIjZmZmZmZmIgogICAgIGJvcmRlcmNvbG9yPSIjNjY2NjY2IgogICAgIGJvcmRlcm9wYWNpdHk9IjEuMCIKICAgICBpbmtzY2FwZTpwYWdlb3BhY2l0eT0iMC4wIgogICAgIGlua3NjYXBlOnBhZ2VzaGFkb3c9IjIiCiAgICAgaW5rc2NhcGU6em9vbT0iMSIKICAgICBpbmtzY2FwZTpjeD0iMjgwLjUiCiAgICAgaW5rc2NhcGU6Y3k9IjU5IgogICAgIGlua3NjYXBlOmRvY3VtZW50LXVuaXRzPSJtbSIKICAgICBpbmtzY2FwZTpjdXJyZW50LWxheWVyPSJnOTk5NiIKICAgICBzaG93Z3JpZD0iZmFsc2UiCiAgICAgZml0LW1hcmdpbi10b3A9IjAiCiAgICAgZml0LW1hcmdpbi1sZWZ0PSIwIgogICAgIGZpdC1tYXJnaW4tcmlnaHQ9IjAiCiAgICAgZml0LW1hcmdpbi1ib3R0b209IjAiCiAgICAgdW5pdHM9InB4IgogICAgIGlua3NjYXBlOndpbmRvdy13aWR0aD0iMTAyNCIKICAgICBpbmtzY2FwZTp3aW5kb3ctaGVpZ2h0PSI3MDUiCiAgICAgaW5rc2NhcGU6d2luZG93LXg9Ii04IgogICAgIGlua3NjYXBlOndpbmRvdy15PSItOCIKICAgICBpbmtzY2FwZTp3aW5kb3ctbWF4aW1pemVkPSIxIgogICAgIGlua3NjYXBlOnBhZ2VjaGVja2VyYm9hcmQ9IjAiIC8+CiAgPG1ldGFkYXRhCiAgICAgaWQ9Im1ldGFkYXRhOTk2NiI+CiAgICA8cmRmOlJERj4KICAgICAgPGNjOldvcmsKICAgICAgICAgcmRmOmFib3V0PSIiPgogICAgICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgICAgIDxkYzp0eXBlCiAgICAgICAgICAgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIgLz4KICAgICAgPC9jYzpXb3JrPgogICAgPC9yZGY6UkRGPgogIDwvbWV0YWRhdGE+CiAgPGcKICAgICBpbmtzY2FwZTpsYWJlbD0iTGF5ZXIgMSIKICAgICBpbmtzY2FwZTpncm91cG1vZGU9ImxheWVyIgogICAgIGlkPSJsYXllcjEiCiAgICAgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTMzLjkxNTc3NSwtMTc1LjcwOSkiPgogICAgPGcKICAgICAgIGlkPSJnOTk5NiIKICAgICAgIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMTMyMjkxOTIsLTAuMTMyMjg4MDgpIj4KICAgICAgPHBhdGgKICAgICAgICAgZD0ibSA5Mi44Nzk1MjUsMTkzLjIyNzI1IGMgLTEuODI2MTUsLTEuNTEzOTQgLTQuMTkwMDU4LC0yLjQ5MTQgLTYuMjc0ODksLTMuMzU0MTQgLTIuODc0OTIyLC0xLjE4ODkyIC01LjM1ODYyMiwtMi4yMTQ4MiAtNS4zNTg2MjIsLTQuMTE3MzggMCwtMC44MzA5MiAwLjM4ODY2NiwtMS41OTQxOCAxLjA5NTkzNCwtMi4xNDQ3OCAwLjc0NTQ3NCwtMC41ODE0IDEuNzg2NjM0LC0wLjkwMDg4IDIuOTI5NzI4LC0wLjkwMDg4IDMuNTk0OTI4LDAgNi40NjIyMSwyLjU0MjI2IDYuNDg3NjkyLDIuNTY1MiBsIDAuNzAwODU0LDAuNjM5NSAzLjE4NTg3LC01Ljk3NTQyIC0wLjM2NDQ1LC0wLjM4NTA4IGMgLTAuMTM4OSwtMC4xNDc0IC0zLjQ5NDI1NiwtMy42MTE0NCAtOS45NjY2NjgsLTMuNjExNDQgLTMuMTA1NTc2LDAgLTUuOTYxMzg4LDAuOTkyNjQgLTguMDQ0OTUsMi43OTQ2MiAtMi4xMTQxMzYsMS44Mjg2NiAtMy4yODE0NDIsNC4zNTMyMiAtMy4yODE0NDIsNy4xMDcwMiAwLDIuNjg0OTggMS4wNDI0MTYsNC44NTY0OCAzLjE4MjA0Miw2LjYzNjg0IDEuNzk5Mzg0LDEuNDk0NzggNC4wNDA5NiwyLjQ2MDc0IDYuMjA5OTAyLDMuMzk2MDggMi45NTc3NSwxLjI3NDM2IDUuNTE1MzY0LDIuMzc2NyA1LjUxNTM2NCw0LjMzNzg0IDAsMS40OTM1NCAtMS4wMTE4MywzLjA5MDMgLTMuODQ3MjUyLDMuMDkwMyAtNC4wNjY0MzYsMCAtNy4zMzAwMzYsLTMuMDk2NjYgLTcuMzYxODk2LC0zLjEyODUyIGwgLTAuNjExNjkyLC0wLjU5MzY0IC0zLjk2MDY2OCw1LjQ4ODU2IDAuMzk1MDg2LDAuNDQyMzYgYyAwLjA0NDM0LDAuMDQ1OCAxLjA2NzkwNCwxLjE3NjI2IDIuOTkwODkyLDIuMzAxNDIgMS43NjM2OTYsMS4wMjk3MiA0LjY2NDEwOCwyLjI1ODIyIDguNDU3ODM4LDIuMjU4MjIgMy4zMTk2NywwIDYuMTQ4NzI0LC0xLjAxODIyIDguMTgyNTc2LC0yLjk0MjQ0IDEuOTEyNzk0LC0xLjgxMjIgMi45NjU0MDQsLTQuMzE1MDIgMi45NjU0MDQsLTcuMDQ4NDIgMCwtMi44MTI1MiAtMS4wNTUxNTIsLTUuMDU1MzQgLTMuMjI2NjQsLTYuODU1OTgiCiAgICAgICAgIHN0eWxlPSJmaWxsOiMyOTIwNzU7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmU7c3Ryb2tlLXdpZHRoOjEuMjc0MzUiCiAgICAgICAgIGlkPSJwYXRoMjg2OCIKICAgICAgICAgaW5rc2NhcGU6Y29ubmVjdG9yLWN1cnZhdHVyZT0iMCIgLz4KICAgICAgPHBhdGgKICAgICAgICAgaW5rc2NhcGU6Y29ubmVjdG9yLWN1cnZhdHVyZT0iMCIKICAgICAgICAgaWQ9InBhdGgyODcwIgogICAgICAgICBzdHlsZT0iZmlsbDojMjkyMDc1O2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lO3N0cm9rZS13aWR0aDoxLjI3NDM1IgogICAgICAgICBkPSJtIDEyNi4zNjE2OSwyMDkuNTgwODkgaCA3LjQyMTc5IHYgLTMzLjE0NDUgaCAtNy40MjE3OSB6IiAvPgogICAgICA8cGF0aAogICAgICAgICBkPSJtIDExMS44NTQ1NCwyMDMuMzczNTUgaCAtNS42NDkxOCB2IC0yMC43MzIzIGggNC45ODE0MiBjIDIuMjMyNjYsMCAzLjUxMzM3LDEuMjQ4ODQgMy41MTMzNywzLjQyNTQyIDAsMi4xOTk1MiAtMS4xNTIsMy4zMTMzMiAtMy40MjU0NCwzLjMxMzMyIGggLTEuNzE1MjcgdiA2LjEwMDI0IGggMi4yOTUxIGMgMS4yNTUyMywwIDIuMzAxNDcsMC4zOTEyIDMuMDI0MDIsMS4xMzU0MiAwLjc1OTUzLDAuNzc5OTYgMS4wNjc5LDEuNTUyMTggMS4wNjc5LDIuNjY0NyAwLDIuNTI1NzYgLTEuNTY3NDQsNC4wOTMyIC00LjA5MTkyLDQuMDkzMiBtIDkuODU0NTIsLTguNjg4NDIgYyAtMC43MzQwMiwtMS4xNTQ2MiAtMS43NDA3NSwtMi4wNzIxNiAtMi45Mzg2NCwtMi42ODYzNiAxLjkzMzE4LC0xLjU0OTY0IDMuMDI2NTcsLTMuOTI4ODggMy4wMjY1NywtNi42NDU3MiAwLC0yLjc0NzUgLTEuMDQ2MjQsLTUuMDM4NzYgLTMuMDI2NTcsLTYuNjMwNDIgLTEuODY1NjUsLTEuNDk3MzYgLTQuNDU2MzksLTIuMjg5OTYgLTcuNDk1NzEsLTIuMjg5OTYgSCA5OS4xOTkwMDMgdiAzMy4xNDQ0IGggMTIuMjEwNzg3IGMgMy4yMzkzOSwwIDYuMDQxNjgsLTAuODE4MSA4LjEwMjMsLTIuMzY4OTggMi4zMzk3LC0xLjc1ODY2IDMuNTc0NTQsLTQuMzc2MSAzLjU3NDU0LC03LjU3MjE2IDAsLTEuODIxMSAtMC40NzUzMSwtMy41MzM3NiAtMS4zNzc1NywtNC45NTA4IgogICAgICAgICBzdHlsZT0iZmlsbDojMjkyMDc1O2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lO3N0cm9rZS13aWR0aDoxLjI3NDM1IgogICAgICAgICBpZD0icGF0aDI4NzQiCiAgICAgICAgIGlua3NjYXBlOmNvbm5lY3Rvci1jdXJ2YXR1cmU9IjAiIC8+CiAgICAgIDxwYXRoCiAgICAgICAgIGQ9Im0gNTAuOTE4MzQ5LDE3NS44NDEyOSBjIC05LjQ2MzMwNiwwIC0xNy4xMzQ4NjYsNy42ODkzNiAtMTcuMTM0ODY2LDE3LjE3NDM4IDAsOC44OTIzNCA2Ljc0MjU2NiwxNi4yMDU4NCAxNS4zODEzNjQsMTcuMDg1MTQgdiAtMTIuNDc1ODQgYyAtMS44NTY3MjQsLTAuNzA4MjQgLTMuMTc5NSwtMi41MDY2NiAtMy4xNzk1LC00LjYwOTMgMCwtMi43MjA3NiAyLjIxMjI2NCwtNC45MzQzMiA0LjkzMzAwMiwtNC45MzQzMiAyLjcxOTQ1NCwwIDQuOTM0MjY2LDIuMjEzNTYgNC45MzQyNjYsNC45MzQzMiAwLDIuMTAyNjQgLTEuMzI1MzE2LDMuOTAwNzIgLTMuMTgyMDQsNC42MDkzIHYgMTIuNDc1ODQgYyA4LjY0MDA2NiwtMC44NzkzIDE1LjM4MjYzMiwtOC4xOTI4IDE1LjM4MjYzMiwtMTcuMDg1MTQgMCwtOS40ODUwMiAtNy42NzE1NjQsLTE3LjE3NDM4IC0xNy4xMzQ4NTgsLTE3LjE3NDM4IgogICAgICAgICBzdHlsZT0iZmlsbDojMDBiNWVmO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lO3N0cm9rZS13aWR0aDoxLjI3NDM1IgogICAgICAgICBpZD0icGF0aDI4NzgiCiAgICAgICAgIGlua3NjYXBlOmNvbm5lY3Rvci1jdXJ2YXR1cmU9IjAiIC8+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4K" x="546" y="28" width="150" height="30"/>
+  <text x="730" y="38" class="label">SBI WhatsApp Banking</text><text x="730" y="60" class="tiny">+91 90226 90226 · Balance / Mini Statement</text>
+  <rect class="pill" x="1030" y="26" width="126" height="34" rx="17"/><text x="1093" y="48" text-anchor="middle" class="tiny cyan">VPS :8081</text>
+</g>
+
+<!-- 4-step flow -->
+<g transform="translate(52,246)">
+  <rect class="card" x="0" y="0" width="255" height="220" rx="18"/>
+  <rect x="0" y="0" width="255" height="5" rx="2.5" fill="url(#accent)"/>
+  <text x="128" y="38" text-anchor="middle" class="cyan" font-size="13" font-weight="800">STEP 1 · PUBLIC</text>
+  <text x="128" y="70" text-anchor="middle" class="h2">GET /login</text>
+  <text x="128" y="96" text-anchor="middle" class="small">Inline QR PNG data URL</text>
+  <rect x="22" y="116" width="211" height="42" rx="10" fill="#081426" stroke="#1E3A63"/>
+  <text x="36" y="142" class="mono">apiKey: 96 hex chars</text>
+  <text x="128" y="184" text-anchor="middle" class="tiny">384 bits entropy · not decodable</text>
+  <text x="128" y="202" text-anchor="middle" class="tiny">Only SHA-256 hash stored</text>
+</g>
+<path d="M 309 356 L 386 356" class="line"/><text x="348" y="340" text-anchor="middle" class="tiny cyan">x-api-key</text>
+
+<g transform="translate(390,246)">
+  <rect class="card-hi" x="0" y="0" width="255" height="220" rx="18"/>
+  <rect x="0" y="0" width="255" height="5" rx="2.5" fill="url(#accent)"/>
+  <text x="128" y="38" text-anchor="middle" class="cyan" font-size="13" font-weight="800">STEP 2 · VPS SERVER</text>
+  <text x="128" y="70" text-anchor="middle" class="h2">Express + Auth</text>
+  <text x="128" y="96" text-anchor="middle" class="small">Nginx + PM2 + Baileys</text>
+  <rect x="22" y="116" width="211" height="42" rx="10" fill="#081426" stroke="#1E3A63"/>
+  <text x="36" y="142" class="mono">userId: usr_&lt;48 hex&gt;</text>
+  <text x="128" y="184" text-anchor="middle" class="tiny">Every call requires token</text>
+  <text x="128" y="202" text-anchor="middle" class="tiny">Missing / invalid → 401</text>
+</g>
+<path d="M 647 356 L 724 356" class="line-g"/><text x="685" y="340" text-anchor="middle" class="tiny green">send</text>
+
+<g transform="translate(728,246)">
+  <rect class="card" x="0" y="0" width="235" height="220" rx="18" stroke="#2A6A4A"/>
+  <rect x="0" y="0" width="235" height="5" rx="2.5" fill="#25D366"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzUuMjE2IDE3NS41NTIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9Ijg1LjkxNSIgeDI9Ijg2LjUzNSIgeTE9IjMyLjU2NyIgeTI9IjEzNy4wOTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1N2QxNjMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyM2IzM2EiLz48L2xpbmVhckdyYWRpZW50PjxmaWx0ZXIgaWQ9ImEiIHdpZHRoPSIxLjExNSIgaGVpZ2h0PSIxLjExNCIgeD0iLS4wNTciIHk9Ii0uMDU3IiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjMuNTMxIi8+PC9maWx0ZXI+PC9kZWZzPjxwYXRoIGZpbGw9IiNiM2IzYjMiIGQ9Im01NC41MzIgMTM4LjQ1IDIuMjM1IDEuMzI0YzkuMzg3IDUuNTcxIDIwLjE1IDguNTE4IDMxLjEyNiA4LjUyM2guMDIzYzMzLjcwNyAwIDYxLjEzOS0yNy40MjYgNjEuMTUzLTYxLjEzNS4wMDYtMTYuMzM1LTYuMzQ5LTMxLjY5Ni0xNy44OTUtNDMuMjUxQTYwLjc1IDYwLjc1IDAgMCAwIDg3Ljk0IDI1Ljk4M2MtMzMuNzMzIDAtNjEuMTY2IDI3LjQyMy02MS4xNzggNjEuMTNhNjAuOTggNjAuOTggMCAwIDAgOS4zNDkgMzIuNTM1bDEuNDU1IDIuMzEyLTYuMTc5IDIyLjU1OHptLTQwLjgxMSAyMy41NDRMMjQuMTYgMTIzLjg4Yy02LjQzOC0xMS4xNTQtOS44MjUtMjMuODA4LTkuODIxLTM2Ljc3Mi4wMTctNDAuNTU2IDMzLjAyMS03My41NSA3My41NzgtNzMuNTUgMTkuNjgxLjAxIDM4LjE1NCA3LjY2OSA1Mi4wNDcgMjEuNTcyczIxLjUzNyAzMi4zODMgMjEuNTMgNTIuMDM3Yy0uMDE4IDQwLjU1My0zMy4wMjcgNzMuNTUzLTczLjU3OCA3My41NTNoLS4wMzJjLTEyLjMxMy0uMDA1LTI0LjQxMi0zLjA5NC0zNS4xNTktOC45NTR6bTAgMCIgZmlsdGVyPSJ1cmwoI2EpIi8+PHBhdGggZmlsbD0iI2ZmZiIgZD0ibTEyLjk2NiAxNjEuMjM4IDEwLjQzOS0zOC4xMTRhNzMuNDIgNzMuNDIgMCAwIDEtOS44MjEtMzYuNzcyYy4wMTctNDAuNTU2IDMzLjAyMS03My41NSA3My41NzgtNzMuNTUgMTkuNjgxLjAxIDM4LjE1NCA3LjY2OSA1Mi4wNDcgMjEuNTcyczIxLjUzNyAzMi4zODMgMjEuNTMgNTIuMDM3Yy0uMDE4IDQwLjU1My0zMy4wMjcgNzMuNTUzLTczLjU3OCA3My41NTNoLS4wMzJjLTEyLjMxMy0uMDA1LTI0LjQxMi0zLjA5NC0zNS4xNTktOC45NTR6Ii8+PHBhdGggZmlsbD0idXJsKCNsaW5lYXJHcmFkaWVudDE3ODApIiBkPSJNODcuMTg0IDI1LjIyN2MtMzMuNzMzIDAtNjEuMTY2IDI3LjQyMy02MS4xNzggNjEuMTNhNjAuOTggNjAuOTggMCAwIDAgOS4zNDkgMzIuNTM1bDEuNDU1IDIuMzEyLTYuMTc5IDIyLjU1OSAyMy4xNDYtNi4wNjkgMi4yMzUgMS4zMjRjOS4zODcgNS41NzEgMjAuMTUgOC41MTggMzEuMTI2IDguNTI0aC4wMjNjMzMuNzA3IDAgNjEuMTQtMjcuNDI2IDYxLjE1My02MS4xMzVhNjAuNzUgNjAuNzUgMCAwIDAtMTcuODk1LTQzLjI1MSA2MC43NSA2MC43NSAwIDAgMC00My4yMzUtMTcuOTI5eiIvPjxwYXRoIGZpbGw9InVybCgjYikiIGQ9Ik04Ny4xODQgMjUuMjI3Yy0zMy43MzMgMC02MS4xNjYgMjcuNDIzLTYxLjE3OCA2MS4xM2E2MC45OCA2MC45OCAwIDAgMCA5LjM0OSAzMi41MzVsMS40NTUgMi4zMTMtNi4xNzkgMjIuNTU4IDIzLjE0Ni02LjA2OSAyLjIzNSAxLjMyNGM5LjM4NyA1LjU3MSAyMC4xNSA4LjUxNyAzMS4xMjYgOC41MjNoLjAyM2MzMy43MDcgMCA2MS4xNC0yNy40MjYgNjEuMTUzLTYxLjEzNWE2MC43NSA2MC43NSAwIDAgMC0xNy44OTUtNDMuMjUxIDYwLjc1IDYwLjc1IDAgMCAwLTQzLjIzNS0xNy45Mjh6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNjguNzcyIDU1LjYwM2MtMS4zNzgtMy4wNjEtMi44MjgtMy4xMjMtNC4xMzctMy4xNzZsLTMuNTI0LS4wNDNjLTEuMjI2IDAtMy4yMTguNDYtNC45MDIgMi4zcy02LjQzNSA2LjI4Ny02LjQzNSAxNS4zMzIgNi41ODggMTcuNzg1IDcuNTA2IDE5LjAxMyAxMi43MTggMjAuMzgxIDMxLjQwNSAyNy43NWMxNS41MjkgNi4xMjQgMTguNjg5IDQuOTA2IDIyLjA2MSA0LjZzMTAuODc3LTQuNDQ3IDEyLjQwOC04Ljc0IDEuNTMyLTcuOTcxIDEuMDczLTguNzQtMS42ODUtMS4yMjYtMy41MjUtMi4xNDYtMTAuODc3LTUuMzY3LTEyLjU2Mi01Ljk4MS0yLjkxLS45MTktNC4xMzcuOTIxLTQuNzQ2IDUuOTc5LTUuODE5IDcuMjA2LTIuMTQ0IDEuMzgxLTMuOTg0LjQ2Mi03Ljc2LTIuODYxLTE0Ljc4NC05LjEyNGMtNS40NjUtNC44NzMtOS4xNTQtMTAuODkxLTEwLjIyOC0xMi43M3MtLjExNC0yLjgzNS44MDgtMy43NTFjLjgyNS0uODI0IDEuODM4LTIuMTQ3IDIuNzU5LTMuMjJzMS4yMjQtMS44NCAxLjgzNi0zLjA2NS4zMDctMi4zMDEtLjE1My0zLjIyLTQuMDMyLTEwLjAxMS01LjY2Ni0xMy42NDciLz48L3N2Zz4=" x="94" y="20" width="48" height="48"/>
+  <text x="118" y="90" text-anchor="middle" class="h2">WhatsApp</text>
+  <text x="118" y="116" text-anchor="middle" class="small">Get Balance??</text>
+  <text x="118" y="140" text-anchor="middle" class="small">Get Mini Statement??</text>
+  <text x="118" y="172" text-anchor="middle" class="tiny">alias: BAL / 98</text>
+  <text x="118" y="196" text-anchor="middle" class="tiny green">Baileys session on VPS</text>
+</g>
+<path d="M 965 356 L 1042 356" class="line"/><text x="1003" y="340" text-anchor="middle" class="tiny cyan">reply</text>
+
+<g transform="translate(1046,246)">
+  <rect class="card" x="0" y="0" width="182" height="220" rx="18" stroke="#2E5F99"/>
+  <rect x="0" y="0" width="182" height="5" rx="2.5" fill="#4C8DFF"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIj48cGF0aCBmaWxsPSIjMTZkIiBkPSJtMjM0LDQ5OWEyNDksMjQ5IDAgMSwxIDMyLDBWMjk1YTQ1LDQ1IDAgMSwwLTMyLDAiLz48L3N2Zz4=" x="67" y="20" width="48" height="48"/>
+  <text x="91" y="90" text-anchor="middle" class="h2">SBI</text>
+  <text x="91" y="116" text-anchor="middle" class="small">Exact reply</text>
+  <text x="91" y="142" text-anchor="middle" class="tiny blue">Available Balance</text>
+  <text x="91" y="162" text-anchor="middle" class="tiny blue">in A/c xxx888</text>
+  <text x="91" y="196" text-anchor="middle" class="tiny">Full transactions[]</text>
+</g>
+
+<!-- bottom explanation cards -->
+<g transform="translate(52,494)">
+  <rect class="card" x="0" y="0" width="570" height="228" rx="18"/>
+  <text x="26" y="36" class="h2 cyan">JSON + Per-User Storage</text>
+  <rect x="26" y="54" width="518" height="110" rx="12" fill="#081426" stroke="#1E3A63"/>
+  <text x="44" y="78" class="mono">{ "success": true, "account": "xxx888",</text>
+  <text x="44" y="100" class="mono">  "balance": "0.00", "currency": "INR",</text>
+  <text x="44" y="122" class="mono">  "message": "Dear Customer, Available Balance..." }</text>
+  <text x="44" y="150" class="tiny">Saved under authenticated user_id in SQLite + Excel CSV</text>
+  <text x="26" y="192" class="small">data/auth-tokens.db  ·  data/sbi-records.db  ·  data/sbi-records.csv</text>
+  <text x="26" y="212" class="tiny">/logout revokes tokens + deletes session, payment Excel preserved</text>
+</g>
+
+<g transform="translate(640,494)">
+  <rect class="card" x="0" y="0" width="588" height="228" rx="18"/>
+  <text x="26" y="36" class="h2 cyan">Security &amp; Endpoints</text>
+  <g class="small">
+    <text x="26" y="68"><tspan fill="#35E6A2">&#10003;</tspan> 96-char opaque token (crypto.randomBytes · 384 bits)</text>
+    <text x="26" y="94"><tspan fill="#35E6A2">&#10003;</tspan> Only SHA-256 hash in SQLite · JWT payload absent</text>
+    <text x="26" y="120"><tspan fill="#35E6A2">&#10003;</tspan> /history and /export.csv isolated per user</text>
+    <text x="26" y="146"><tspan fill="#35E6A2">&#10003;</tspan> Optional API_KEY admin bypass · HTTPS via Nginx</text>
+    <text x="26" y="172"><tspan fill="#35E6A2">&#10003;</tspan> No banking passwords or PINs stored</text>
+  </g>
+  <text x="26" y="206" class="tiny">Public: /login, /, /api/health  ·  Protected: /checkblance, /ministatement, /history, /export.csv, /logout</text>
+</g>
+
+<text x="640" y="768" text-anchor="middle" class="tiny">Repo: github.com/CyberN1LUX/SBI-balance-API  ·  Live: https://nixpay.n1lux.in  ·  MIT License  ·  Logos: Wikimedia Commons (public domain)</text>
+</svg>

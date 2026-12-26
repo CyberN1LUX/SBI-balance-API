@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="VPS deployment UI preview">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#060D1C"/><stop offset="55%" stop-color="#0B1A35"/><stop offset="100%" stop-color="#071326"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#4C8DFF"/>
+  </linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#102447"/><stop offset="100%" stop-color="#09162B"/>
+  </linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#00D4FF"/>
+  </marker>
+  <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#25D366"/>
+  </marker>
+  <style>
+    text { font-family: 'Segoe UI', Inter, Arial, sans-serif; fill: #EAF4FF; }
+    .muted { fill: #9AB2D3; }
+    .cyan { fill: #00D4FF; }
+    .green { fill: #25D366; }
+    .blue { fill: #7EC8FF; }
+    .title { font-size: 36px; font-weight: 800; }
+    .h2 { font-size: 22px; font-weight: 700; }
+    .label { font-size: 17px; font-weight: 700; }
+    .small { font-size: 14px; fill: #C4D7F0; }
+    .tiny { font-size: 12px; fill: #8FA8C8; }
+    .mono { font-family: Consolas, 'Cascadia Code', monospace; font-size: 13px; fill: #CFE6FF; }
+    .card { fill: url(#card); stroke: #24456F; stroke-width: 1.5; }
+    .card-hi { fill: url(#card); stroke: #00D4FF; stroke-width: 1.8; }
+    .pill { fill: rgba(0,212,255,.10); stroke: rgba(0,212,255,.35); stroke-width: 1; }
+    .line { stroke: #00D4FF; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+    .line-g { stroke: #25D366; stroke-width: 2.2; fill: none; marker-end: url(#arrowGreen); }
+  </style>
+</defs>
+<rect width="1280" height="640" rx="24" fill="url(#bg)"/>
+<g transform="translate(52,50)">
+    <rect x="0" y="0" width="54" height="54" rx="14" fill="url(#accent)"/>
+    <text x="27" y="36" text-anchor="middle" font-size="30" font-weight="900" fill="#06101F">N</text>
+    <text x="72" y="28" class="title">N1LUX <tspan class="cyan">SBI Blance API</tspan></text>
+    <text x="72" y="54" class="small">One Node.js process on your own server · Express + Baileys + token auth + SQLite + Excel</text>
+  </g>
+<g transform="translate(52,140)">
+  <rect class="card-hi" x="0" y="0" width="620" height="426" rx="18"/>
+  <text x="26" y="40" class="h2 cyan">Terminal · Setup</text>
+  <rect x="26" y="58" width="568" height="342" rx="12" fill="#081426" stroke="#1E3A63"/>
+  <text x="46" y="90" class="mono" fill="#8FE7FF">git clone https://github.com/CyberN1LUX/SBI-balance-API.git</text>
+  <text x="46" y="118" class="mono">cd SBI-balance-API</text>
+  <text x="46" y="146" class="mono">cp .env.example .env</text>
+  <text x="46" y="174" class="mono">npm install</text>
+  <text x="46" y="202" class="mono">npm start        # http://localhost:8081</text>
+  <text x="46" y="230" class="mono">npm test         # 33 passing tests</text>
+  <text x="46" y="268" class="mono" fill="#8FE7FF">pm2 start src/server.js --name sbi-blance-api</text>
+  <text x="46" y="296" class="mono">pm2 save &amp;&amp; pm2 startup</text>
+  <text x="46" y="334" class="mono" fill="#8FE7FF"># Nginx reverse proxy → nixpay.n1lux.in</text>
+  <text x="46" y="362" class="mono">sudo certbot --nginx</text>
+  <text x="46" y="388" class="mono">sudo ufw allow 80,443/tcp</text>
+</g>
+<g transform="translate(696,140)">
+  <rect class="card" x="0" y="0" width="532" height="202" rx="18"/>
+  <text x="24" y="40" class="h2 cyan">Runtime stack</text>
+  <g class="small">
+    <text x="24" y="74"><tspan fill="#35E6A2">&#10003;</tspan> Node.js &gt;= 22.13 (Node 24 recommended)</text>
+    <text x="24" y="102"><tspan fill="#35E6A2">&#10003;</tspan> Express 5 + Baileys WhatsApp socket</text>
+    <text x="24" y="130"><tspan fill="#35E6A2">&#10003;</tspan> SQLite (node:sqlite) + Excel CSV in data/</text>
+    <text x="24" y="158"><tspan fill="#35E6A2">&#10003;</tspan> HTTPS via Nginx + Certbot, PM2 auto-restart</text>
+  </g>
+</g>
+<g transform="translate(696,364)">
+  <rect class="card" x="0" y="0" width="532" height="202" rx="18"/>
+  <text x="24" y="40" class="h2 cyan">Live endpoints</text>
+  <text x="24" y="72" class="mono" fill="#8FE7FF">https://nixpay.n1lux.in/            # docs only</text>
+  <text x="24" y="98" class="mono" fill="#8FE7FF">https://nixpay.n1lux.in/login       # QR + token</text>
+  <text x="24" y="124" class="mono">-H "x-api-key: &lt;96-char token&gt;"</text>
+  <text x="24" y="150" class="mono">/checkblance · /ministatement</text>
+  <text x="24" y="176" class="tiny">No Cloudflare · no serverless · full control on your VPS</text>
+</g>
+<text x="640" y="612" text-anchor="middle" class="tiny">N1LUX · SBI Blance API · MIT License · About: description, website and topics configured on GitHub</text>
+</svg>

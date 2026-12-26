@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="Get Mini Statement UI preview">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#060D1C"/><stop offset="55%" stop-color="#0B1A35"/><stop offset="100%" stop-color="#071326"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#4C8DFF"/>
+  </linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#102447"/><stop offset="100%" stop-color="#09162B"/>
+  </linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#00D4FF"/>
+  </marker>
+  <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#25D366"/>
+  </marker>
+  <style>
+    text { font-family: 'Segoe UI', Inter, Arial, sans-serif; fill: #EAF4FF; }
+    .muted { fill: #9AB2D3; }
+    .cyan { fill: #00D4FF; }
+    .green { fill: #25D366; }
+    .blue { fill: #7EC8FF; }
+    .title { font-size: 36px; font-weight: 800; }
+    .h2 { font-size: 22px; font-weight: 700; }
+    .label { font-size: 17px; font-weight: 700; }
+    .small { font-size: 14px; fill: #C4D7F0; }
+    .tiny { font-size: 12px; fill: #8FA8C8; }
+    .mono { font-family: Consolas, 'Cascadia Code', monospace; font-size: 13px; fill: #CFE6FF; }
+    .card { fill: url(#card); stroke: #24456F; stroke-width: 1.5; }
+    .card-hi { fill: url(#card); stroke: #00D4FF; stroke-width: 1.8; }
+    .pill { fill: rgba(0,212,255,.10); stroke: rgba(0,212,255,.35); stroke-width: 1; }
+    .line { stroke: #00D4FF; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+    .line-g { stroke: #25D366; stroke-width: 2.2; fill: none; marker-end: url(#arrowGreen); }
+  </style>
+</defs>
+<rect width="1280" height="640" rx="24" fill="url(#bg)"/>
+<g transform="translate(52,50)">
+    <rect x="0" y="0" width="54" height="54" rx="14" fill="url(#accent)"/>
+    <text x="27" y="36" text-anchor="middle" font-size="30" font-weight="900" fill="#06101F">N</text>
+    <text x="72" y="28" class="title">N1LUX <tspan class="cyan">SBI Blance API</tspan></text>
+    <text x="72" y="54" class="small">Get Mini Statement?? (alias 98) → exact SBI reply → parsed JSON + Excel CSV</text>
+  </g>
+<g transform="translate(52,140)">
+  <rect class="card" x="0" y="0" width="280" height="426" rx="18" stroke="#2A6A4A"/>
+  <rect x="0" y="0" width="280" height="5" rx="2.5" fill="#25D366"/>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzUuMjE2IDE3NS41NTIiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYiIgeDE9Ijg1LjkxNSIgeDI9Ijg2LjUzNSIgeTE9IjMyLjU2NyIgeTI9IjEzNy4wOTIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1N2QxNjMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyM2IzM2EiLz48L2xpbmVhckdyYWRpZW50PjxmaWx0ZXIgaWQ9ImEiIHdpZHRoPSIxLjExNSIgaGVpZ2h0PSIxLjExNCIgeD0iLS4wNTciIHk9Ii0uMDU3IiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjMuNTMxIi8+PC9maWx0ZXI+PC9kZWZzPjxwYXRoIGZpbGw9IiNiM2IzYjMiIGQ9Im01NC41MzIgMTM4LjQ1IDIuMjM1IDEuMzI0YzkuMzg3IDUuNTcxIDIwLjE1IDguNTE4IDMxLjEyNiA4LjUyM2guMDIzYzMzLjcwNyAwIDYxLjEzOS0yNy40MjYgNjEuMTUzLTYxLjEzNS4wMDYtMTYuMzM1LTYuMzQ5LTMxLjY5Ni0xNy44OTUtNDMuMjUxQTYwLjc1IDYwLjc1IDAgMCAwIDg3Ljk0IDI1Ljk4M2MtMzMuNzMzIDAtNjEuMTY2IDI3LjQyMy02MS4xNzggNjEuMTNhNjAuOTggNjAuOTggMCAwIDAgOS4zNDkgMzIuNTM1bDEuNDU1IDIuMzEyLTYuMTc5IDIyLjU1OHptLTQwLjgxMSAyMy41NDRMMjQuMTYgMTIzLjg4Yy02LjQzOC0xMS4xNTQtOS44MjUtMjMuODA4LTkuODIxLTM2Ljc3Mi4wMTctNDAuNTU2IDMzLjAyMS03My41NSA3My41NzgtNzMuNTUgMTkuNjgxLjAxIDM4LjE1NCA3LjY2OSA1Mi4wNDcgMjEuNTcyczIxLjUzNyAzMi4zODMgMjEuNTMgNTIuMDM3Yy0uMDE4IDQwLjU1My0zMy4wMjcgNzMuNTUzLTczLjU3OCA3My41NTNoLS4wMzJjLTEyLjMxMy0uMDA1LTI0LjQxMi0zLjA5NC0zNS4xNTktOC45NTR6bTAgMCIgZmlsdGVyPSJ1cmwoI2EpIi8+PHBhdGggZmlsbD0iI2ZmZiIgZD0ibTEyLjk2NiAxNjEuMjM4IDEwLjQzOS0zOC4xMTRhNzMuNDIgNzMuNDIgMCAwIDEtOS44MjEtMzYuNzcyYy4wMTctNDAuNTU2IDMzLjAyMS03My41NSA3My41NzgtNzMuNTUgMTkuNjgxLjAxIDM4LjE1NCA3LjY2OSA1Mi4wNDcgMjEuNTcyczIxLjUzNyAzMi4zODMgMjEuNTMgNTIuMDM3Yy0uMDE4IDQwLjU1My0zMy4wMjcgNzMuNTUzLTczLjU3OCA3My41NTNoLS4wMzJjLTEyLjMxMy0uMDA1LTI0LjQxMi0zLjA5NC0zNS4xNTktOC45NTR6Ii8+PHBhdGggZmlsbD0idXJsKCNsaW5lYXJHcmFkaWVudDE3ODApIiBkPSJNODcuMTg0IDI1LjIyN2MtMzMuNzMzIDAtNjEuMTY2IDI3LjQyMy02MS4xNzggNjEuMTNhNjAuOTggNjAuOTggMCAwIDAgOS4zNDkgMzIuNTM1bDEuNDU1IDIuMzEyLTYuMTc5IDIyLjU1OSAyMy4xNDYtNi4wNjkgMi4yMzUgMS4zMjRjOS4zODcgNS41NzEgMjAuMTUgOC41MTggMzEuMTI2IDguNTI0aC4wMjNjMzMuNzA3IDAgNjEuMTQtMjcuNDI2IDYxLjE1My02MS4xMzVhNjAuNzUgNjAuNzUgMCAwIDAtMTcuODk1LTQzLjI1MSA2MC43NSA2MC43NSAwIDAgMC00My4yMzUtMTcuOTI5eiIvPjxwYXRoIGZpbGw9InVybCgjYikiIGQ9Ik04Ny4xODQgMjUuMjI3Yy0zMy43MzMgMC02MS4xNjYgMjcuNDIzLTYxLjE3OCA2MS4xM2E2MC45OCA2MC45OCAwIDAgMCA5LjM0OSAzMi41MzVsMS40NTUgMi4zMTMtNi4xNzkgMjIuNTU4IDIzLjE0Ni02LjA2OSAyLjIzNSAxLjMyNGM5LjM4NyA1LjU3MSAyMC4xNSA4LjUxNyAzMS4xMjYgOC41MjNoLjAyM2MzMy43MDcgMCA2MS4xNC0yNy40MjYgNjEuMTUzLTYxLjEzNWE2MC43NSA2MC43NSAwIDAgMC0xNy44OTUtNDMuMjUxIDYwLjc1IDYwLjc1IDAgMCAwLTQzLjIzNS0xNy45Mjh6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNjguNzcyIDU1LjYwM2MtMS4zNzgtMy4wNjEtMi44MjgtMy4xMjMtNC4xMzctMy4xNzZsLTMuNTI0LS4wNDNjLTEuMjI2IDAtMy4yMTguNDYtNC45MDIgMi4zcy02LjQzNSA2LjI4Ny02LjQzNSAxNS4zMzIgNi41ODggMTcuNzg1IDcuNTA2IDE5LjAxMyAxMi43MTggMjAuMzgxIDMxLjQwNSAyNy43NWMxNS41MjkgNi4xMjQgMTguNjg5IDQuOTA2IDIyLjA2MSA0LjZzMTAuODc3LTQuNDQ3IDEyLjQwOC04Ljc0IDEuNTMyLTcuOTcxIDEuMDczLTguNzQtMS42ODUtMS4yMjYtMy41MjUtMi4xNDYtMTAuODc3LTUuMzY3LTEyLjU2Mi01Ljk4MS0yLjkxLS45MTktNC4xMzcuOTIxLTQuNzQ2IDUuOTc5LTUuODE5IDcuMjA2LTIuMTQ0IDEuMzgxLTMuOTg0LjQ2Mi03Ljc2LTIuODYxLTE0Ljc4NC05LjEyNGMtNS40NjUtNC44NzMtOS4xNTQtMTAuODkxLTEwLjIyOC0xMi43M3MtLjExNC0yLjgzNS44MDgtMy43NTFjLjgyNS0uODI0IDEuODM4LTIuMTQ3IDIuNzU5LTMuMjJzMS4yMjQtMS44NCAxLjgzNi0zLjA2NS4zMDctMi4zMDEtLjE1My0zLjIyLTQuMDMyLTEwLjAxMS01LjY2Ni0xMy42NDciLz48L3N2Zz4=" x="106" y="26" width="68" height="68"/>
+  <text x="140" y="122" text-anchor="middle" class="h2">WhatsApp send</text>
+  <rect x="26" y="148" width="228" height="46" rx="10" fill="#081426" stroke="#1E3A63"/>
+  <text x="140" y="176" text-anchor="middle" class="mono" fill="#8FE7FF">Get Mini Statement??</text>
+  <rect x="26" y="206" width="228" height="46" rx="10" fill="#081426" stroke="#1E3A63"/>
+  <text x="140" y="234" text-anchor="middle" class="mono" fill="#8FE7FF">Get Balance??</text>
+  <text x="140" y="290" text-anchor="middle" class="small">SBI WhatsApp Banking</text>
+  <image href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIj48cGF0aCBmaWxsPSIjMTZkIiBkPSJtMjM0LDQ5OWEyNDksMjQ5IDAgMSwxIDMyLDBWMjk1YTQ1LDQ1IDAgMSwwLTMyLDAiLz48L3N2Zz4=" x="110" y="308" width="60" height="60"/>
+  <text x="140" y="396" text-anchor="middle" class="tiny blue">+91 90226 90226</text>
+</g>
+<path d="M 336 352 L 402 352" class="line"/>
+<g transform="translate(406,140)">
+  <rect class="card-hi" x="0" y="0" width="440" height="426" rx="18"/>
+  <text x="26" y="40" class="h2 cyan">Parsed JSON</text>
+  <rect x="26" y="58" width="388" height="340" rx="12" fill="#081426" stroke="#1E3A63"/>
+  <text x="44" y="86" class="mono">{ "success": true, "type": "ministatement",</text>
+  <text x="44" y="110" class="mono">  "account": "xxx888", "balance": "0.00",</text>
+  <text x="44" y="134" class="mono">  "message": "Dear Customer,</text>
+  <text x="44" y="154" class="mono"> Available Balance in A/c xxx888: Rs. *0.00*",</text>
+  <text x="44" y="184" class="mono">  "transactions": [</text>
+  <text x="60" y="206" class="mono">{"date":"24/12/2026","amount":"626.03",</text>
+  <text x="60" y="226" class="mono"> "type":"DR","narration":"BY TRFR"},</text>
+  <text x="60" y="248" class="mono">{"date":"24/12/2026","amount":"3.00",</text>
+  <text x="60" y="268" class="mono"> "type":"CR","narration":"BY TRFR"}</text>
+  <text x="44" y="294" class="mono">  ],</text>
+  <text x="44" y="316" class="mono">  "userId": "usr_...", "recordId": 2</text>
+  <text x="44" y="338" class="mono">}</text>
+  <text x="26" y="430" class="tiny">Exact SBI text preserved alongside structured fields</text>
+</g>
+<path d="M 850 352 L 916 352" class="line"/>
+<g transform="translate(920,140)">
+  <rect class="card" x="0" y="0" width="308" height="426" rx="18"/>
+  <text x="24" y="40" class="h2 cyan">SQLite + Excel</text>
+  <rect x="24" y="60" width="260" height="156" rx="12" fill="#081426" stroke="#1E3A63"/>
+  <text x="40" y="86" class="mono" fill="#8FE7FF">sbi-records.db</text>
+  <text x="40" y="110" class="tiny">id | user_id | type | status</text>
+  <text x="40" y="130" class="tiny">account | balance | currency</text>
+  <text x="40" y="150" class="tiny">transactions | message</text>
+  <text x="40" y="170" class="tiny">statement | created_at</text>
+  <text x="40" y="196" class="tiny green">Per-user scoped rows</text>
+  <rect x="24" y="234" width="260" height="156" rx="12" fill="#081426" stroke="#1E3A63"/>
+  <text x="40" y="260" class="mono" fill="#8FE7FF">sbi-records.csv</text>
+  <text x="40" y="284" class="tiny">UTF-8 BOM → opens in Excel</text>
+  <text x="40" y="304" class="tiny">Auto-appended on every call</text>
+  <text x="40" y="324" class="tiny">GET /export.csv (with token)</text>
+  <text x="40" y="350" class="tiny green">Preserved after /logout</text>
+  <text x="24" y="430" class="tiny">/history?type=statement&amp;limit=10</text>
+</g>
+<text x="640" y="612" text-anchor="middle" class="tiny">Repo: github.com/CyberN1LUX/SBI-balance-API · Live: https://nixpay.n1lux.in</text>
+</svg>

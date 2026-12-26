@@ -8,6 +8,8 @@ Curl APIs for **SBI Available Balance** and **Get Mini Statement** over WhatsApp
 
 The homepage `/` is **documentation-only** — repo link, live URL, architecture diagrams, auth, endpoints, curl examples, JSON responses, SQLite schema and VPS deployment steps. No login/QR/API buttons.
 
+![SBI × WhatsApp Complete Explainer](docs/images/sbi-whatsapp-explainer.svg)
+
 ![API Explainer UI](docs/images/api-explainer-ui.svg)
 
 ![VPS Architecture](docs/images/docs-overview.svg)
@@ -260,11 +262,16 @@ npm test                          # 33 tests: API, opaque tokens, isolation, par
 ```
 
 Files:
-- `docs/images/api-explainer-ui.svg` — full WhatsApp + SBI explainer (all-in-one flow)
+- `docs/images/sbi-whatsapp-explainer.svg` / `api-explainer-ui.svg` — **all-in-one explainer** with official WhatsApp + SBI logos
+- `docs/images/token-security-ui.svg` — opaque token security UI
+- `docs/images/statement-ui.svg` — balance & mini-statement response UI
+- `docs/images/vps-setup-ui.svg` — VPS deploy terminal UI
 - `docs/images/dashboard-ui.svg` — docs/dashboard UI preview
 - `docs/images/docs-overview.svg` — VPS architecture
 - `docs/images/docs-token-flow.svg` — opaque token auth flow
 - `docs/images/docs-statement-flow.svg` — balance/mini-statement flow
+
+Official public-domain logos from Wikimedia Commons are stored in `docs/images/logos/` (`WhatsApp.svg`, `SBI-logo.svg`, `State-Bank-of-India.svg`) and embedded into the generated images by `node scripts/write-ui-images.js`. Trademarks remain the property of their respective owners.
 
 ## Security
 
@@ -273,6 +280,15 @@ Files:
 - Per-user `user_id` isolation on history/CSV; `/logout` revokes that user's tokens immediately.
 - Keep `8081` behind Nginx/HTTPS, restrict with `ufw`, back up `data/`, and optionally set `API_KEY` as an admin key.
 - No banking passwords/PINs are stored.
+
+## About (GitHub repository)
+
+| Field | Value |
+| --- | --- |
+| **Description** | Self-hosted VPS Node.js/Express/Baileys API for SBI WhatsApp balance & mini-statement with opaque 96-char login tokens, per-user SQLite/Excel records, and a docs-only homepage. |
+| **Website** | https://nixpay.n1lux.in |
+| **Topics** | `nodejs`, `express`, `whatsapp`, `baileys`, `sbi`, `sqlite`, `vps`, `pm2`, `nginx`, `rest-api`, `whatsapp-api`, `mini-statement`, `balance-check` |
+| **License** | MIT (see [LICENSE](LICENSE)) |
 
 ## License
 

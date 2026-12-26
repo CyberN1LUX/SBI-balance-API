@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="Opaque token authentication UI">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#060D1C"/><stop offset="55%" stop-color="#0B1A35"/><stop offset="100%" stop-color="#071326"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#4C8DFF"/>
+  </linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#102447"/><stop offset="100%" stop-color="#09162B"/>
+  </linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#00D4FF"/>
+  </marker>
+  <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#25D366"/>
+  </marker>
+  <style>
+    text { font-family: 'Segoe UI', Inter, Arial, sans-serif; fill: #EAF4FF; }
+    .muted { fill: #9AB2D3; }
+    .cyan { fill: #00D4FF; }
+    .green { fill: #25D366; }
+    .blue { fill: #7EC8FF; }
+    .title { font-size: 36px; font-weight: 800; }
+    .h2 { font-size: 22px; font-weight: 700; }
+    .label { font-size: 17px; font-weight: 700; }
+    .small { font-size: 14px; fill: #C4D7F0; }
+    .tiny { font-size: 12px; fill: #8FA8C8; }
+    .mono { font-family: Consolas, 'Cascadia Code', monospace; font-size: 13px; fill: #CFE6FF; }
+    .card { fill: url(#card); stroke: #24456F; stroke-width: 1.5; }
+    .card-hi { fill: url(#card); stroke: #00D4FF; stroke-width: 1.8; }
+    .pill { fill: rgba(0,212,255,.10); stroke: rgba(0,212,255,.35); stroke-width: 1; }
+    .line { stroke: #00D4FF; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+    .line-g { stroke: #25D366; stroke-width: 2.2; fill: none; marker-end: url(#arrowGreen); }
+  </style>
+</defs>
+<rect width="1280" height="640" rx="24" fill="url(#bg)"/>
+<g transform="translate(52,50)">
+    <rect x="0" y="0" width="54" height="54" rx="14" fill="url(#accent)"/>
+    <text x="27" y="36" text-anchor="middle" font-size="30" font-weight="900" fill="#06101F">N</text>
+    <text x="72" y="28" class="title">N1LUX <tspan class="cyan">SBI Blance API</tspan></text>
+    <text x="72" y="54" class="small">GET /login → inline QR + 96-char random token · SHA-256 hash-only storage · per-user isolation</text>
+  </g>
+<g transform="translate(52,140)">
+  <rect class="card-hi" x="0" y="0" width="560" height="430" rx="18"/>
+  <text x="28" y="42" class="h2 cyan">/login response</text>
+  <rect x="28" y="60" width="504" height="270" rx="12" fill="#081426" stroke="#1E3A63"/>
+  <text x="48" y="90" class="mono">{</text>
+  <text x="66" y="116" class="mono">"apiKey": "9f1c...&lt;96 random hex chars&gt;",</text>
+  <text x="66" y="142" class="mono">"token": "9f1c...same opaque token",</text>
+  <text x="66" y="168" class="mono">"tokenType": "opaque", "tokenLength": 96,</text>
+  <text x="66" y="194" class="mono">"userId": "usr_&lt;48 random hex chars&gt;",</text>
+  <text x="66" y="220" class="mono">"qr": "data:image/png;base64,...",</text>
+  <text x="66" y="246" class="mono">"display": "inline", "downloadable": false</text>
+  <text x="48" y="278" class="mono">}</text>
+  <text x="28" y="366" class="small">Not a JWT · no header.payload.signature · nothing to decode</text>
+  <text x="28" y="394" class="tiny">48 bytes from crypto.randomBytes = 384 bits of entropy</text>
+</g>
+<g transform="translate(636,140)">
+  <rect class="card" x="0" y="0" width="592" height="202" rx="18"/>
+  <text x="26" y="40" class="h2 cyan">How verification works</text>
+  <text x="26" y="72" class="small">1. Client sends x-api-key / Bearer / ?apiKey</text>
+  <text x="26" y="102" class="small">2. Server computes SHA-256(token)</text>
+  <text x="26" y="132" class="small">3. SQLite auth_tokens: match &amp; revoked = 0</text>
+  <text x="26" y="162" class="small">4. req.auth.userId scopes records and revocation</text>
+</g>
+<g transform="translate(636,368)">
+  <rect class="card" x="0" y="0" width="592" height="202" rx="18"/>
+  <text x="26" y="40" class="h2 cyan">Public vs Protected</text>
+  <text x="26" y="74" class="small"><tspan class="green">PUBLIC:</tspan> /login · / · /qr · /dashboard · /api/health · /docs/images/*.svg</text>
+  <text x="26" y="104" class="small"><tspan class="cyan">TOKEN:</tspan> /checkblance · /ministatement · /history · /export.csv · /status · /logout</text>
+  <text x="26" y="136" class="small"><tspan fill="#FF7B95">401 UNAUTHORIZED:</tspan> missing, invalid or revoked token</text>
+  <text x="26" y="168" class="tiny">Optional API_KEY in .env works as admin bypass</text>
+</g>
+<text x="640" y="612" text-anchor="middle" class="tiny">N1LUX · SBI Blance API · hash-only token storage · zero banking credentials stored</text>
+</svg>

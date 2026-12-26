@@ -4,6 +4,8 @@
 
 **Check your SBI bank balance & mini-statement through WhatsApp — served from the Cloudflare edge, with a D1 payment database and Excel-ready CSV export.**
 
+### 🌐 Live: **https://nixpay.n1lux.in**
+
 <br/>
 
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F6821F?style=for-the-badge&logo=cloudflare&logoColor=white)
@@ -14,6 +16,7 @@
 ![Wrangler](https://img.shields.io/badge/Wrangler-v4-1d3b5f?style=for-the-badge)
 ![License MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/tests-node--test-brightgreen?style=for-the-badge)
+![Live API](https://img.shields.io/badge/LIVE-nixpay.n1lux.in-00D4FF?style=for-the-badge&logo=cloudflare&logoColor=white)
 
 <br/>
 
@@ -31,7 +34,7 @@ This repository is a **Cloudflare Worker** that exposes the **exact same endpoin
 | --- | --- |
 | 📲 **Login via WhatsApp QR** | `/login` returns an **inline QR PNG data URL** (shown in the browser, not downloadable) |
 | 💰 **Check SBI Balance** | Sends `Get Balance??` to SBI toll-free **`+91 90226 90226`** over WhatsApp and parses the exact reply |
-| 🧾 **Get Mini Statement** | Sends `Get Mini Statement??` (alias `98`) and returns the full statement as JSON |
+| 🧾 **Get Mini Statement** | Sends `Get Mini Statement??` (alias `98`) to SBI over WhatsApp, parses the reply into structured `transactions[]` (date / amount / DR-CR / narration) + raw `statement` text, and saves every run to D1 — [details ↓](#-mini-statement-feature-) |
 | 🗄️ **Payment History in D1** | Every successful balance/statement query is saved to a **Cloudflare D1** database |
 | 📊 **Excel Export** | `/export.csv` downloads all records as an **Excel-compatible CSV** (UTF-8 BOM) |
 | 🖥️ **Web Dashboard** | A dark, neon-themed dashboard at `/` with one-click buttons + live status badge |
@@ -113,7 +116,7 @@ All endpoints accept **GET or POST** (normal URL format). Every path has both th
 | `/bank/api/login` | `/login` | New WhatsApp session + **inline QR PNG data URL** in JSON (`downloadable: false`) for the web page |
 | `/bank/api/logout` | `/logout` | Deletes old session + WhatsApp data; **payment Excel/D1 records stay intact** ✅ |
 | `/bank/api/checkblance` | `/checkblance`, `/checkbalance` | Sends `Get Balance??` to `+91 90226 90226`, returns exact balance message and saves to D1 |
-| `/bank/api/ministatement` | `/ministatement`, `/getministatement`, `/mini-statement` | Sends `Get Mini Statement??` (`98` alias), returns full statement JSON and saves to D1 |
+| `/bank/api/ministatement` | `/ministatement`, `/getministatement`, `/mini-statement` | 🧾 **Mini Statement** — sends `Get Mini Statement??` (`98` alias), returns parsed transactions + raw statement JSON and saves to D1 ([feature guide ↓](#-mini-statement-feature-)) |
 | `/bank/api/history` | `/history` | D1 payment records — query params: `?type=balance\|statement&limit=&offset=` |
 | `/bank/api/export.csv` | `/export.csv` | Excel-compatible CSV (UTF-8 BOM) of payment records |
 | `/bank/api/status` | `/status` | WhatsApp connection status via backend |
@@ -131,23 +134,78 @@ All endpoints accept **GET or POST** (normal URL format). Every path has both th
 
 ---
 
+## 🧾 Mini Statement Feature
+
+The **Get Mini Statement** endpoint is the heart of this API. It asks SBI's WhatsApp bot for your recent account activity and turns the raw chat reply into clean, structured data.
+
+![Mini Statement Flow](docs/images/mini-statement-flow.png)
+
+### How it works (end-to-end)
+
+1. **Call the API** — `POST https://nixpay.n1lux.in/bank/api/ministatement` (any of the 6 aliases works: `/ministatement`, `/getministatement`, `/mini-statement`, `/bank/api/getministatement`, `/bank/api/mini-statement`).
+2. **Worker routes it** — the Worker matches the path against `STATEMENT_PATHS`, checks the optional `API_KEY`, and proxies to the Node backend (`backend.miniStatement()`).
+3. **WhatsApp message** — the Baileys session sends **`Get Mini Statement??`** (short-code alias **`98`**) to SBI toll-free **`+91 90226 90226`**.
+4. **Bank replies** — SBI answers with the last few transactions plus available balance as plain text.
+5. **Parsed response** — the reply is returned as JSON with both a machine-readable `transactions[]` array and the exact human-readable `statement` string:
+
+```json
+{
+  "success": true,
+  "type": "statement",
+  "account": "xxx888",
+  "balance": "0.00",
+  "currency": "INR",
+  "transactions": [
+    {
+      "date": "24/12/2026",
+      "amount": "626.03",
+      "type": "DR",
+      "narration": "BY TRFR"
+    }
+  ],
+  "statement": "25/12/2026, 22:15\nAvailable Balance in A/c xxx888: Rs. 0.00\n24/12/2026: 626.03 DR,BY TRFR",
+  "sentMessage": "Get Mini Statement??",
+  "recordId": 42
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `transactions[].date` | Transaction date as reported by SBI (`DD/MM/YYYY`) |
+| `transactions[].amount` | Amount in INR (string, keeps decimals exactly as sent) |
+| `transactions[].type` | **`DR`** = debit (money out) · **`CR`** = credit (money in) |
+| `transactions[].narration` | Description from the bank (e.g. `BY TRFR`, `UPI-...`) |
+| `statement` | Full raw multi-line WhatsApp reply text |
+| `recordId` | Row id saved in D1 — instantly queryable via `/history` & `/export.csv` |
+
+### What happens after each call
+
+- ✅ Every successful statement is **saved to D1** (`type='statement'`) — transaction list stored as JSON
+- 🔎 Fetch past statements: `GET /bank/api/history?type=statement&limit=10`
+- 📊 Download all statements as Excel-ready CSV: `GET /bank/api/export.csv`
+- ♻️ Statements **survive `/logout`** — only the WhatsApp session is deleted, never the records
+- ⏱️ Timeout per statement request: **60 seconds** (the bank can take a few seconds to reply)
+- 🖥️ One click on the dashboard (**https://nixpay.n1lux.in**) → **"Get Mini Statement"** button
+
+---
+
 ## 🧪 Curl / browser examples
 
 ```bash
 # 1. Start a fresh WhatsApp session — QR comes back inline
-curl.exe https://sbi-balance-api.<your-subdomain>.workers.dev/login
+curl.exe https://nixpay.n1lux.in/login
 
 # 2. Once scanned & connected — check balance
-curl.exe https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/checkblance
+curl.exe https://nixpay.n1lux.in/bank/api/checkblance
 
 # 3. Get mini statement
-curl.exe https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/ministatement
+curl.exe https://nixpay.n1lux.in/bank/api/ministatement
 
 # 4. View stored payment history (last 100 by default)
-curl.exe "https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/history?type=balance&limit=10"
+curl.exe "https://nixpay.n1lux.in/bank/api/history?type=balance&limit=10"
 
 # 5. Download everything as an Excel-ready CSV
-curl.exe -o sbi-records.csv https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/export.csv
+curl.exe -o sbi-records.csv https://nixpay.n1lux.in/bank/api/export.csv
 
 # If you set API_KEY, pass it either way:
 curl.exe -H "x-api-key: YOUR_KEY" https://.../bank/api/checkblance
@@ -180,7 +238,7 @@ curl.exe -H "Authorization: Bearer YOUR_KEY" https://.../bank/api/checkblance
   "qr": "data:image/png;base64,...",
   "display": "inline",
   "downloadable": false,
-  "webUrl": "https://sbi-balance-api.<your-subdomain>.workers.dev",
+  "webUrl": "https://nixpay.n1lux.in",
   "excelPreserved": true,
   "worker": true
 }
@@ -233,7 +291,7 @@ Indexed on `(type, id DESC)` for fast filtered history. CSV export columns match
 
 ## 🖥️ Web Dashboard
 
-Open the Worker root in a browser (`Accept: text/html`) or visit `/qr`:
+Open the live dashboard in a browser: **https://nixpay.n1lux.in** (root, `/qr` or `/dashboard` — `Accept: text/html`)
 
 - 🌒 Dark neon UI (cyan `#00D4FF` on navy `#060B18`, glassmorphism cards)
 - 📱 **Generate New QR** button renders the QR inline in the page

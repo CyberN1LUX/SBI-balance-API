@@ -1,6 +1,6 @@
 import { BackendClient, ApiError } from './backend.js';
 import { PaymentRecords } from './records.js';
-import { json, html, errorResponse, requireApiKey, corsHeaders } from './http.js';
+import { json, html, errorResponse, requireApiKey, corsHeaders, readParams } from './http.js';
 import { dashboardPage } from './page.js';
 
 export const VERSION = '1.0.0';
@@ -33,6 +33,31 @@ async function handleLogout(_request, env, backend, records) {
     loginUrl: '/login',
     worker: true,
   }, 200, {}, request);
+}
+
+const BALANCE_PATHS = new Set(['/checkblance', '/checkbalance', '/bank/api/checkblance', '/bank/api/checkbalance']);
+const STATEMENT_PATHS = new Set([
+  '/ministatement', '/getministatement', '/mini-statement',
+  '/bank/api/ministatement', '/bank/api/getministatement', '/bank/api/mini-statement',
+]);
+
+async function handleBankQuery(request, backend, records, type) {
+  const params = readParams(request);
+  const data = type === 'balance'
+    ? await backend.checkBalance(params)
+    : await backend.miniStatement(params);
+
+  if (data?.success) {
+    const recordId = await records.save({
+      ...data,
+      type,
+      status: 'success',
+      message: data.message || data.statement,
+      statement: data.statement || null,
+    });
+    return json({ ...data, recordId }, 200, {}, request);
+  }
+  return json(data, 200, {}, request);
 }
 
 /**
@@ -98,6 +123,12 @@ export async function handleRequest(request, env = {}, { fetchImpl = fetch } = {
     }
     if (['/logout', '/bank/api/logout'].includes(path)) {
       return handleLogout(request, env, backend, records);
+    }
+    if (BALANCE_PATHS.has(path)) {
+      return handleBankQuery(request, backend, records, 'balance');
+    }
+    if (STATEMENT_PATHS.has(path)) {
+      return handleBankQuery(request, backend, records, 'statement');
     }
     return json({
       success: false,

@@ -1,20 +1,81 @@
-# SBI Blance API — Cloudflare Worker
+<div align="center">
 
-Cloudflare Workers JS API for **SBI Balance** and **Get Mini Statement** with the **same endpoints and JSON responses** as the self-hosted Node backend, plus a **Cloudflare D1** payment database and Excel-ready CSV export.
+# 🏦 SBI Blance API — Cloudflare Worker
 
-## Architecture
+**Check your SBI bank balance & mini-statement through WhatsApp — served from the Cloudflare edge, with a D1 payment database and Excel-ready CSV export.**
 
-Cloudflare Workers do not support raw TCP/TLS sockets or local SQLite, so Baileys (the WhatsApp Web client) cannot run inside a Worker. This repo keeps the **exact same API** at the Cloudflare edge by bridging WhatsApp operations to your self-hosted Node backend:
+<br/>
+
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F6821F?style=for-the-badge&logo=cloudflare&logoColor=white)
+![D1 Database](https://img.shields.io/badge/Cloudflare-D1-orange?style=for-the-badge&logo=cloudflare&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-≥20-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ESM-f7df1e?style=for-the-badge&logo=javascript&logoColor=black)
+![WhatsApp / Baileys](https://img.shields.io/badge/WhatsApp-Baileys-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
+![Wrangler](https://img.shields.io/badge/Wrangler-v4-1d3b5f?style=for-the-badge)
+![License MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-node--test-brightgreen?style=for-the-badge)
+
+<br/>
+
+![Architecture Overview](docs/images/architecture.png)
+
+</div>
+
+---
+
+## 📌 What is this?
+
+This repository is a **Cloudflare Worker** that exposes the **exact same endpoints and JSON responses** as the self-hosted Node *SBI Blance API* backend. It lets you:
+
+| Capability | How |
+| --- | --- |
+| 📲 **Login via WhatsApp QR** | `/login` returns an **inline QR PNG data URL** (shown in the browser, not downloadable) |
+| 💰 **Check SBI Balance** | Sends `Get Balance??` to SBI toll-free **`+91 90226 90226`** over WhatsApp and parses the exact reply |
+| 🧾 **Get Mini Statement** | Sends `Get Mini Statement??` (alias `98`) and returns the full statement as JSON |
+| 🗄️ **Payment History in D1** | Every successful balance/statement query is saved to a **Cloudflare D1** database |
+| 📊 **Excel Export** | `/export.csv` downloads all records as an **Excel-compatible CSV** (UTF-8 BOM) |
+| 🖥️ **Web Dashboard** | A dark, neon-themed dashboard at `/` with one-click buttons + live status badge |
+| 🔐 **API Key Protection** | Optional `x-api-key` / `Bearer` auth with **timing-safe comparison** |
+| 🌍 **CORS enabled** | Works directly from any browser or mobile app |
+
+---
+
+## 🧠 Why the Worker + Node bridge architecture?
+
+Cloudflare Workers **do not support raw TCP/TLS sockets or local SQLite**, so the [Baileys](https://github.com/WhiskeySockets/Baileys) WhatsApp Web client **cannot run inside a Worker**. This repo keeps the identical API at the edge by **bridging all WhatsApp operations** to your self-hosted Node backend:
 
 ```
 Browser / curl  ──▶  Cloudflare Worker (this repo)
                         ├─ D1: payment records + Excel CSV export
                         └─ BACKEND_URL ──▶ Node SBI Blance API (Baileys WhatsApp session)
+                                              │
+                                              ▼
+                                   WhatsApp → SBI (+91 90226 90226)
 ```
 
-The Node backend is in `../SBI Blance API` (or any host running the Node project). Expose it publicly with a **Cloudflare Tunnel** and set `BACKEND_URL` to that URL, so the Worker and the Node backend share the **same WhatsApp session**.
+Expose the Node backend publicly with a **Cloudflare Tunnel** and set `BACKEND_URL` to that URL — the Worker and the Node backend then share the **same WhatsApp session**.
 
-## Deploy
+### 📁 Project structure
+
+```
+.
+├── src/
+│   ├── worker.js     # Request router: endpoints, aliases, error handling
+│   ├── backend.js    # BackendClient — HTTP bridge to the Node/Baileys backend
+│   ├── records.js    # PaymentRecords — D1 store, history & Excel CSV export
+│   ├── http.js       # json/html helpers, CORS, timing-safe API key check
+│   └── page.js       # Neon-themed web dashboard (inline QR, no download)
+├── tests/
+│   └── worker.test.js# 13 unit/integration tests (mocked fetch + mock D1)
+├── schema.sql        # D1 table: sbi_records (+ index)
+├── wrangler.toml     # Worker name, D1 binding (DB → sbi-records)
+├── .dev.vars.example # Local env template (BACKEND_URL, API_KEY…)
+└── package.json      # dev / deploy / test / db:init scripts
+```
+
+---
+
+## ⚡ Quick start (deploy)
 
 ```bash
 npm install
@@ -29,38 +90,73 @@ npx wrangler secret put BACKEND_URL        # e.g. https://sbi-backend.yourdomain
 npx wrangler secret put BACKEND_API_KEY    # optional, if Node backend uses API_KEY
 npx wrangler secret put API_KEY            # optional, to protect this Worker API
 
-# 3. Deploy
+# 3. Deploy to the edge 🚀
 npm run deploy
 ```
 
-Local development: copy `.dev.vars.example` to `.dev.vars`, then `npm run dev` (and `npm run db:init` for local D1).
+**Local development:**
 
-## Endpoints (normal URL format, GET or POST)
+```bash
+cp .dev.vars.example .dev.vars   # then edit BACKEND_URL (default http://localhost:8081)
+npm run db:init                  # apply schema.sql to local D1
+npm run dev                      # wrangler dev → http://localhost:8787
+```
+
+---
+
+## 🔌 API Endpoints
+
+All endpoints accept **GET or POST** (normal URL format). Every path has both the `/bank/api/*` canonical form and a short alias.
 
 | URL | Alias | Description |
 | --- | --- | --- |
 | `/bank/api/login` | `/login` | New WhatsApp session + **inline QR PNG data URL** in JSON (`downloadable: false`) for the web page |
-| `/bank/api/logout` | `/logout` | Deletes old session + WhatsApp data; **payment Excel/D1 records stay intact** |
-| `/bank/api/checkblance` | `/checkblance` | Sends `Get Balance??` to `+91 90226 90226`, returns exact balance message and saves to D1 |
-| `/bank/api/ministatement` | `/ministatement`, `/bank/api/getministatement` | Sends `Get Mini Statement??` (`98` alias), returns full statement JSON and saves to D1 |
-| `/bank/api/history` | `/history` | D1 payment records (`?type=balance\|statement&limit=&offset=`) |
+| `/bank/api/logout` | `/logout` | Deletes old session + WhatsApp data; **payment Excel/D1 records stay intact** ✅ |
+| `/bank/api/checkblance` | `/checkblance`, `/checkbalance` | Sends `Get Balance??` to `+91 90226 90226`, returns exact balance message and saves to D1 |
+| `/bank/api/ministatement` | `/ministatement`, `/getministatement`, `/mini-statement` | Sends `Get Mini Statement??` (`98` alias), returns full statement JSON and saves to D1 |
+| `/bank/api/history` | `/history` | D1 payment records — query params: `?type=balance\|statement&limit=&offset=` |
 | `/bank/api/export.csv` | `/export.csv` | Excel-compatible CSV (UTF-8 BOM) of payment records |
 | `/bank/api/status` | `/status` | WhatsApp connection status via backend |
-| `/bank/api/docs` | `/docs` | Endpoint reference |
-| `/health` | — | Worker health (no API key required) |
-| `/` or `/qr` | — | Web dashboard showing the QR inline (no download) |
+| `/bank/api/docs` | `/docs` | Machine-readable endpoint reference |
+| `/health` | — | Worker health check (**no API key required**) |
+| `/` · `/qr` · `/dashboard` | — | 🖥️ Web dashboard showing the QR inline (no download) |
 
-### Curl / browser examples
+### 🔄 Request lifecycle (Check Balance)
+
+![Request Flow](docs/images/request-flow.png)
+
+### 📲 WhatsApp login flow
+
+![Login Flow](docs/images/login-flow.png)
+
+---
+
+## 🧪 Curl / browser examples
 
 ```bash
+# 1. Start a fresh WhatsApp session — QR comes back inline
 curl.exe https://sbi-balance-api.<your-subdomain>.workers.dev/login
+
+# 2. Once scanned & connected — check balance
 curl.exe https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/checkblance
+
+# 3. Get mini statement
 curl.exe https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/ministatement
-curl.exe https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/history
+
+# 4. View stored payment history (last 100 by default)
+curl.exe "https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/history?type=balance&limit=10"
+
+# 5. Download everything as an Excel-ready CSV
 curl.exe -o sbi-records.csv https://sbi-balance-api.<your-subdomain>.workers.dev/bank/api/export.csv
+
+# If you set API_KEY, pass it either way:
+curl.exe -H "x-api-key: YOUR_KEY" https://.../bank/api/checkblance
+curl.exe -H "Authorization: Bearer YOUR_KEY" https://.../bank/api/checkblance
 ```
 
-Balance response (same shape as the Node API):
+### 💬 Example responses
+
+**`/bank/api/checkblance`** *(same shape as the Node API, plus `recordId`)*:
 
 ```json
 {
@@ -75,10 +171,129 @@ Balance response (same shape as the Node API):
 }
 ```
 
-`/login` response includes `status: "qr_generated"`, `qr: "data:image/png;base64,..."`, `display: "inline"`, `downloadable: false`, `webUrl`. After scanning, `/bank/api/status` reports `connected: true` and a fresh WhatsApp session is created on the backend.
+**`/login`** — QR arrives ready to render, never to download:
 
-## Tests
+```json
+{
+  "success": true,
+  "status": "qr_generated",
+  "qr": "data:image/png;base64,...",
+  "display": "inline",
+  "downloadable": false,
+  "webUrl": "https://sbi-balance-api.<your-subdomain>.workers.dev",
+  "excelPreserved": true,
+  "worker": true
+}
+```
+
+After scanning, `/bank/api/status` reports `connected: true` and a fresh WhatsApp session exists on the backend.
+
+### ❗ Error model
+
+Every failure returns structured JSON — never an HTML stack trace:
+
+```json
+{ "success": false, "error": { "code": "BACKEND_UNAVAILABLE", "message": "WhatsApp backend is unreachable: ..." } }
+```
+
+| HTTP | Code | When |
+| --- | --- | --- |
+| `401` | `UNAUTHORIZED` | `API_KEY` set on the Worker but missing/wrong key sent |
+| `404` | `NOT_FOUND` | Unknown route |
+| `502` | `BACKEND_UNAVAILABLE` | Node backend offline / tunnel down / timeout |
+| `503` | `BACKEND_NOT_CONFIGURED` | `BACKEND_URL` secret not set |
+
+Timeouts per call: login/logout **25 s**, balance/statement **60 s**, status **10 s**.
+
+---
+
+## 🗄️ D1 Database (`sbi_records`)
+
+Defined in [`schema.sql`](schema.sql); auto-created on first write too (`CREATE TABLE IF NOT EXISTS`).
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | INTEGER PK | Auto-increment — returned as `recordId` |
+| `type` | TEXT | `balance` \| `statement` |
+| `status` | TEXT | `success` (default) |
+| `recipient` / `sender` | TEXT | WhatsApp JIDs from the backend reply |
+| `trigger` | TEXT | The message that was sent (e.g. `Get Balance??`) |
+| `account` / `balance` / `currency` | TEXT | Parsed balance fields |
+| `transactions` | TEXT | Mini-statement transactions (JSON string) |
+| `message` / `statement` | TEXT | Exact WhatsApp reply text |
+| `raw_messages` | TEXT | Raw message payloads (JSON string) |
+| `error` | TEXT | Failure detail, if any |
+| `created_at` | TEXT | ISO timestamp |
+
+Indexed on `(type, id DESC)` for fast filtered history. CSV export columns match the table order, newlines inside cells are escaped to ` \| `, and a **UTF-8 BOM** guarantees Excel opens it correctly. Pagination limits: `limit` clamped to **1–500**, `offset ≥ 0`.
+
+> ♻️ **Logout safety:** `/logout` deletes only the WhatsApp session on the backend. Payment records in D1 (and therefore your Excel data) are **never touched** — cleanup requires the explicit admin-only `clear()`.
+
+---
+
+## 🖥️ Web Dashboard
+
+Open the Worker root in a browser (`Accept: text/html`) or visit `/qr`:
+
+- 🌒 Dark neon UI (cyan `#00D4FF` on navy `#060B18`, glassmorphism cards)
+- 📱 **Generate New QR** button renders the QR inline in the page
+- 💰 One-click **Check Balance** / **Get Mini Statement** / **Payment History**
+- 🟢 Live status badge polling `/bank/api/status`
+- 🧾 Pretty-printed JSON output panel
+
+The root URL returns JSON for API clients and HTML for browsers — same endpoint, content-negotiated.
+
+---
+
+## ✅ Testing
+
+13 tests in [`tests/worker.test.js`](tests/worker.test.js) run with the built-in Node test runner using a **mocked `fetch`** (fake backend) and a **mock D1** — no Cloudflare account needed:
 
 ```bash
 npm test
 ```
+
+Covered: health, JSON-vs-HTML negotiation, QR dashboard, login forwarding, logout preserving records, balance save-to-D1, statement aliases, history filtering, Excel CSV export, status/docs, API key protection, CORS/OPTIONS, 404 handling, and the default Worker export.
+
+---
+
+## ⚙️ Configuration reference
+
+| Variable | Where | Required | Purpose |
+| --- | --- | --- | --- |
+| `BACKEND_URL` | secret / `.dev.vars` | ✅ Yes | Public URL of the self-hosted Node SBI Blance API (e.g. Cloudflare Tunnel) |
+| `BACKEND_API_KEY` | secret / `.dev.vars` | Optional | Sent as `x-api-key` to the Node backend if it uses `API_KEY` |
+| `API_KEY` | secret / `.dev.vars` | Optional | Protects this Worker's API routes (`/health` stays open) |
+| `DB` | `wrangler.toml` binding | ✅ Yes | D1 database `sbi-records` (replace `database_id` after `wrangler d1 create`) |
+
+---
+
+## 🛠️ Tech stack
+
+<p>
+  <img src="https://img.shields.io/badge/Cloudflare%20Workers-V8%20isolates-F6821F?style=flat-square" alt="Workers"/>
+  <img src="https://img.shields.io/badge/Cloudflare%20D1-SQLite%20edge%20DB-009CC9?style=flat-square" alt="D1"/>
+  <img src="https://img.shields.io/badge/Wrangler_4-deploy%20CLI-1d3b5f?style=flat-square" alt="Wrangler"/>
+  <img src="https://img.shields.io/badge/Zero_dependencies-runtime-555?style=flat-square" alt="No deps"/>
+  <img src="https://img.shields.io/badge/node--test-13%20tests-339933?style=flat-square" alt="node:test"/>
+  <img src="https://img.shields.io/badge/MIT-license-blue?style=flat-square" alt="MIT"/>
+</p>
+
+Pure ESM JavaScript — **zero runtime dependencies**. Only `wrangler` as a dev dependency.
+
+---
+
+## 📝 Notes & disclaimer
+
+- ⚠️ Endpoint names intentionally keep the original spelling (`checkblance`, *Blance*) for drop-in compatibility with the Node backend.
+- 🤖 Automating WhatsApp via Baileys is unofficial and may violate WhatsApp's ToS — use responsibly at your own risk.
+- 🔒 Set `API_KEY` in production if your Worker URL should not be public.
+- 🕳️ If the backend is unreachable, `/health` still reports Worker liveness with `status: "unknown"`.
+
+<div align="center">
+
+**Built for the edge. Powered by WhatsApp. Your bank statement, one `curl` away.** 🚀
+
+Made with ☕ by **N1LUX** · [⬆ Back to top](#-sbi-blance-api--cloudflare-worker)
+
+</div>

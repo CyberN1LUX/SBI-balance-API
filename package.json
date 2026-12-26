@@ -1,7 +1,7 @@
 {
   "name": "sbi-blance-api",
   "version": "1.0.0",
-  "description": "SBI Blance API — curl endpoints for SBI balance and mini statement over the same WhatsApp session",
+  "description": "N1LUX SBI Blance API — self-hosted VPS Node/Express/Baileys API for SBI balance and mini statement with opaque login tokens and SQLite/Excel records",
   "private": true,
   "type": "module",
   "engines": {

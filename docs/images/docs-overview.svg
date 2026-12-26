@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-label="VPS hosting architecture diagram">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#060B18"/><stop offset="100%" stop-color="#0B1730"/>
+  </linearGradient>
+  <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#122342" stop-opacity="0.95"/>
+    <stop offset="100%" stop-color="#0A1428" stop-opacity="0.95"/>
+  </linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#4C8DFF"/>
+  </linearGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#00D4FF"/>
+  </marker>
+</defs><style>
+  text { font-family: Segoe UI, Inter, system-ui, -apple-system, sans-serif; }
+  .t { fill: #E9F4FF; font-size: 15px; font-weight: 600; }
+  .s { fill: #93AACB; font-size: 12px; }
+  .c { fill: #00D4FF; font-size: 12px; font-weight: 600; }
+  .h { fill: #F2F8FF; font-size: 20px; font-weight: 700; }
+  .lbl { fill: #00D4FF; font-size: 11px; font-weight: 600; }
+  .box { fill: url(#card); stroke: #1E3A63; stroke-width: 1.5; }
+  .hi { stroke: #00D4FF; stroke-width: 1.7; }
+  .line { stroke: #00D4FF; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+</style>
+<rect width="1200" height="430" rx="18" fill="url(#bg)"/>
+<text x="36" y="44" class="h">N1LUX &#183; SBI Blance API &#8212; Self-Hosted VPS Architecture</text>
+<text x="36" y="66" class="s">One Node.js process (Express + Baileys), opaque login tokens, local SQLite + Excel persistence</text>
+<rect x="30" y="110" width="185" height="110" rx="14" class="box "/>
+    <rect x="30" y="110" width="185" height="4" rx="2" fill="url(#accent)"/>
+    <text x="122.5" y="140" text-anchor="middle" class="t">Browser / curl</text><text x="122.5" y="162" text-anchor="middle" class="s">GET|POST /bank/api/*</text><text x="122.5" y="182" text-anchor="middle" class="s">x-api-key token</text>
+<rect x="270" y="110" width="230" height="110" rx="14" class="box hi"/>
+    <rect x="270" y="110" width="230" height="4" rx="2" fill="url(#accent)"/>
+    <text x="385" y="140" text-anchor="middle" class="t">VPS :8081</text><text x="385" y="162" text-anchor="middle" class="s">Nginx + PM2</text><text x="385" y="182" text-anchor="middle" class="s">Express 5 + token auth</text>
+<rect x="555" y="110" width="185" height="110" rx="14" class="box hi"/>
+    <rect x="555" y="110" width="185" height="4" rx="2" fill="url(#accent)"/>
+    <text x="647.5" y="140" text-anchor="middle" class="t">Baileys</text><text x="647.5" y="162" text-anchor="middle" class="s">WhatsApp Web socket</text><text x="647.5" y="182" text-anchor="middle" class="s">data/baileys-session.db</text>
+<rect x="795" y="110" width="165" height="110" rx="14" class="box "/>
+    <rect x="795" y="110" width="165" height="4" rx="2" fill="url(#accent)"/>
+    <text x="877.5" y="140" text-anchor="middle" class="t">WhatsApp</text><text x="877.5" y="162" text-anchor="middle" class="s">Linked device</text><text x="877.5" y="182" text-anchor="middle" class="s">QR pairing</text>
+<rect x="1015" y="110" width="155" height="110" rx="14" class="box hi"/>
+    <rect x="1015" y="110" width="155" height="4" rx="2" fill="url(#accent)"/>
+    <text x="1092.5" y="140" text-anchor="middle" class="t">SBI Bot</text><text x="1092.5" y="162" text-anchor="middle" class="s">+91 90226 90226</text><text x="1092.5" y="182" text-anchor="middle" class="s">Balance / Mini</text>
+<path d="M 217 165 L 266 165" class="line"/>
+    <text x="241" y="150" text-anchor="middle" class="lbl">HTTPS</text>
+<path d="M 502 165 L 551 165" class="line"/>
+    <text x="526" y="150" text-anchor="middle" class="lbl">send</text>
+<path d="M 742 165 L 791 165" class="line"/>
+    <text x="766" y="150" text-anchor="middle" class="lbl">socket</text>
+<path d="M 962 165 L 1011 165" class="line"/>
+    <text x="986" y="150" text-anchor="middle" class="lbl">reply</text>
+<rect x="270" y="285" width="230" height="90" rx="14" class="box "/>
+    <rect x="270" y="285" width="230" height="4" rx="2" fill="url(#accent)"/>
+    <text x="385" y="315" text-anchor="middle" class="t">SQLite (data/)</text><text x="385" y="337" text-anchor="middle" class="s">auth-tokens.db (SHA-256)</text><text x="385" y="357" text-anchor="middle" class="s">sbi-records.db (per user)</text>
+<rect x="555" y="285" width="230" height="90" rx="14" class="box "/>
+    <rect x="555" y="285" width="230" height="4" rx="2" fill="url(#accent)"/>
+    <text x="670" y="315" text-anchor="middle" class="t">Payments Excel</text><text x="670" y="337" text-anchor="middle" class="s">sbi-records.csv (BOM)</text><text x="670" y="357" text-anchor="middle" class="s">Preserved on /logout</text>
+<path d="M 385 222 L 385 281" class="line"/>
+    <text x="445" y="256" text-anchor="middle" class="lbl">hash + save</text>
+<path d="M 670 222 L 670 281" class="line"/>
+    <text x="730" y="256" text-anchor="middle" class="lbl">append</text>
+<text x="36" y="408" class="s">Repo: https://github.com/CyberN1LUX/SBI-balance-API   &#183;   Node &gt;= 22.13 (Node 24 recommended)</text>
+</svg>
